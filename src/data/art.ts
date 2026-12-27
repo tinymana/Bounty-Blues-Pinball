@@ -1,8 +1,14 @@
-/** Painted art supplied in batches. Add a key here once its file is in public/art and the game picks it up. */
-export const FLOORS = ['club', 'streets', 'freeway', 'rooftops', 'tunnel', 'spaceport', 'orbit', 'boarding', 'casino', 'marina', 'reef', 'scrapyard', 'derelict'];
-/** worlds with their own art behind the flippers; the rest share the title art */
-export const LOWERS = ['blue', 'yard'];
-export const CUTOUTS = ['m-stage', 'm-jukebox', 'm-van', 'm-pirate', 'm-bumper-neon', 'm-building', 'm-guard', 'm-police', 'm-car', 'm-shuttle', 'm-asteroid',
-  'm-roulette', 'm-bumper-blue', 'm-bumper-yard', 'm-slots', 'm-yacht', 'm-submarine', 'm-wreck', 'm-sentry', 'm-watertank'];
-export const PAINTED_FACES: Record<string, string> = Object.fromEntries(['johnny', 'ruby', 'undertaker', 'midnight', 'mercury', 'conductor'].map(k => [k, 'face-' + k]));
-export const PAINTED = [...FLOORS.map(k => 'pf-' + k), ...LOWERS.map(k => 'low-' + k), ...CUTOUTS, ...Object.values(PAINTED_FACES)];
+/** Painted art supplied in batches, grouped by the world that needs it so a phone only waits for what it is about to play. */
+const pf = (a: string) => a.split(' ').map(k => 'pf-' + k), m = (a: string) => a.split(' ').map(k => 'm-' + k);
+export const WORLD_ART: Record<string, string[]> = {
+  neon: ['club', 'club-s', 'freeway', 'freeway-s', 'skyline-s', ...pf('club streets rooftops tunnel freeway spaceport'), ...m('stage jukebox van bumper-neon building guard police car shuttle sentry watertank')],
+  space: ['orbit-s', 'boarding', 'boarding-s', ...pf('orbit boarding'), ...m('pirate asteroid deckhand')],
+  blue: ['club-s', 'orbit-s', 'low-blue', ...pf('casino marina reef'), ...m('roulette bumper-blue slots yacht submarine guard')],
+  yard: ['orbit-s', 'boarding-s', 'low-yard', ...pf('scrapyard derelict'), ...m('bumper-yard wreck')],
+  dust: ['orbit-s', 'boarding-s', 'freeway-s', 'low-dust', ...pf('colony mine train'), ...m('cactus saloon mesa convoy freight bumper-dust asteroid')],
+  sun: ['orbit-s', 'boarding-s', 'low-sun', ...pf('gates core'), ...m('turret reactor bumper-sun')],
+};
+/** the title screen and the cabinet itself; everything else streams in behind the menus */
+export const BOOT = ['title', 'title-p', 'logo', 'ball', 'orbit', 'skyline', 'nova-cool'];
+export const FACES_PAINTED = ['johnny', 'ruby', 'undertaker', 'midnight', 'mercury', 'conductor'].map(k => 'face-' + k);
+export const PAINTED = [...new Set(Object.values(WORLD_ART).flat())];

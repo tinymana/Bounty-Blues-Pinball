@@ -36,11 +36,16 @@ export class Renderer {
   constructor(public canvas: HTMLCanvasElement, private imgs: Imgs) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.setClearColor(0x05060f, 1); this.r.info.autoReset = false; THREE.ColorManagement.enabled = false;
-    for (const k of Object.keys(imgs)) { const t = new THREE.Texture(imgs[k]); t.needsUpdate = true; const mip = k.startsWith('m-'); t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mip; if (mip) t.anisotropy = 4; this.texs[k] = t; }
+    for (const k of Object.keys(imgs)) this.addArt(k, imgs[k]);
     this.glow = new Glow(this.r);
     this.buildStatic();
   }
 
+  /** art can arrive after start-up; floors painted before their art landed are thrown away */
+  addArt(k: string, im: HTMLImageElement) {
+    if (!im.naturalWidth) return; this.imgs[k] = im; const t = new THREE.Texture(im), mip = k.startsWith('m-'); t.needsUpdate = true; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mip; if (mip) t.anisotropy = 4; this.texs[k]?.dispose(); this.texs[k] = t;
+    if (k.startsWith('pf-')) { const e = k.slice(3), c = this.texCache.get(e); if (c && c !== this.floorTex && c !== this.nextTex) { c.dispose(); this.texCache.delete(e); } }
+  }
   private lowMat!: THREE.ShaderMaterial; private lows = new Map<string, THREE.CanvasTexture>(); private world = ''; private lowGo = 0;
   private lowerTex(world: string) { const k = this.imgs['low-' + world]?.naturalWidth ? world : ''; let t = this.lows.get(k); if (!t) { t = new THREE.CanvasTexture(paintLower(this.imgs, k)); t.anisotropy = 4; this.lows.set(k, t); } return t; }
   /** the art behind the flippers belongs to the machine, so shared chase areas in space leave it alone */

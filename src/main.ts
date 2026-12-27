@@ -1,4 +1,5 @@
-import { PAINTED } from './data/art';
+import { ENVS } from './data/env';
+import { BOOT, FACES_PAINTED, WORLD_ART } from './data/art';
 import '@fontsource/bowlby-one/latin-400.css'; import '@fontsource/bangers/latin-400.css';
 import '@fontsource/barlow-condensed/latin-500.css'; import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css'; import '@fontsource/barlow-condensed/latin-800.css'; import '@fontsource/barlow-condensed/latin-800-italic.css';
 import './ui/style.css';
@@ -47,6 +48,7 @@ async function hunt(b: Bounty, mods: Mods, o: { rival?: (typeof RIVALS)[number] 
     await episodeCard(document.body, b, track++, key);
     await playComic(document.body, [{ art: key, focus: [0.35, 0.4, 1.25], text: b.last + '.', caption: true }, { text: b.lines.intro, who: b.name, face: '__b' }, { art: 'club', focus: [0.27, 0.35, 1.7], nova: 'happy', who: 'Nova', text: NOVA[(track + b.name.length) % NOVA.length] }], 3, b);
   }
+  await needArt(Object.values(b.stages).map(x => x.env));
   const ch = game.play({ mode: o.mode ?? 'contract', bounty: structuredClone(b), mods, rival: o.rival ?? null, seed: o.seed, ball: save.career?.ball, flip: save.career?.flip, keepScore: o.keep }); game.wireImpacts(); devPanel(); return ch;
 }
 const NOVA = ['Evening. Do not get up.', 'I have a ship to pay for. Shall we?', 'You can run. It counts as exercise.', 'I only need you alive-ish.', 'Nothing personal. Well. A little personal.', 'Let’s make some noise.'];
@@ -87,7 +89,7 @@ async function solo(b: Bounty, boardName = 'hunts', seed?: number) {
   show(S.receipt({ captured: !!r?.captured, b, lines: [], net: null, score, ambushed: r?.ambushed, buttons: `<button class="btn" data-a="${boardName === 'daily' ? 'daily' : 'solo:' + b.id}">${boardName === 'daily' ? 'Try again' : 'Hunt again'}</button><button class="btn alt" data-a="${boardName === 'daily' ? 'leaders:daily' : 'board'}">${boardName === 'daily' ? 'Leaderboard' : 'Bounty board'}</button><button class="btn alt" data-a="menu">Main menu</button>` }));
 }
 async function free(t: string, players = 1, practice = '') {
-  ui.innerHTML = ''; await firstTime(); const T = TABLES.find(x => x.id === t) ?? TABLES[0], tour = practice ? [] : [...T.envs, 'orbit', 'boarding']; audio.music('pursuit'); const p = game.play({ mode: practice ? 'practice' : players > 1 ? 'versus' : 'free', mods: { ...BASE_MODS }, env: practice || tour[0], tour, players, ball: save.career?.ball, flip: save.career?.flip }); game.wireImpacts(); devPanel(); const d = await p; audio.music('hub');
+  ui.innerHTML = ''; await firstTime(); const T = TABLES.find(x => x.id === t) ?? TABLES[0], tour = practice ? [] : [...T.envs, 'orbit', 'boarding']; audio.music('pursuit'); await needArt(practice ? T.envs : tour); const p = game.play({ mode: practice ? 'practice' : players > 1 ? 'versus' : 'free', mods: { ...BASE_MODS }, env: practice || tour[0], tour, players, ball: save.career?.ball, flip: save.career?.flip }); game.wireImpacts(); devPanel(); const d = await p; audio.music('hub');
   if (practice) { quickMenu(); return; } const sc = d.sessions.map((s, i) => ({ i, score: s.score })).sort((a, b) => b.score - a.score); if (players === 1) { post(save, 'free', { name: save.initials, score: sc[0].score, date: today(), what: T.name }); persist(); }
   show(`<div class="screen"><div class="wrap"><h1 style="font-size:clamp(40px,12vw,84px);color:var(--yellow);margin:26px 0">${players > 1 ? `Player ${sc[0].i + 1} wins` : 'Last call'}</h1><table>${sc.map((s, k) => `<tr class="${k ? '' : 'me'}"><td>${players > 1 ? `Player ${s.i + 1}` : T.name}</td><td>${C.money(s.score)}</td></tr>`).join('')}</table><br><div class="col"><button class="btn" data-a="${players > 1 ? 'versus:' + players : 'free:' + t}">Play again</button><button class="btn alt" data-a="menu">Main menu</button></div></div></div>`);
 }
@@ -136,13 +138,28 @@ function devPanel() {
   game.onFrame = () => { const f = $('#dvf'); if (f) f.textContent = `${game.stats.fps} fps, q ${game.R.quality.toFixed(2)}, ${game.s?.pf.world.balls.length} balls, ${game.R.r.info.render.calls} calls`; };
 }
 
+// ---------- art ----------
+const fetching = new Map<string, Promise<void>>();
+function fetchArt(k: string): Promise<void> {
+  let p = fetching.get(k); if (p) return p;
+  p = new Promise<void>(r => { const i = new Image(); i.onload = () => { imgs[k] = i; game?.R.addArt(k, i); r(); }; i.onerror = () => { fetching.delete(k); r(); }; i.src = art(k); }); fetching.set(k, p); return p;
+}
+const loadWorlds = (ws: string[]) => Promise.all([...new Set(ws.flatMap(w => WORLD_ART[w] ?? []))].map(fetchArt)).then(() => {});
+/** holds the start of a run until its tables are painted; says so if that takes a moment, and never waits forever on a bad connection */
+async function needArt(envs: string[]) {
+  const ws = [...new Set(envs.map(e => ENVS[e]?.table).filter(Boolean))]; let done = false; const p = loadWorlds(ws).then(() => { done = true; }); await Promise.race([p, wait(60)]); if (done) return;
+  const o = el('<div class="loadart" role="status">Painting the table</div>'); document.body.append(o); await Promise.race([p, wait(15000)]); o.remove();
+}
+
 // ---------- boot ----------
 async function boot() {
   const g = $('.grain'); g.style.backgroundImage = `url(${grainTile().toDataURL()})`; const p = el('<div style="position:fixed;top:0;padding-top:env(safe-area-inset-top,0px)"></div>'); document.body.append(p); document.documentElement.style.setProperty('--satpx', String(p.offsetHeight)); p.remove();
-  const names = ['title', 'skyline', 'skyline-s', 'club', 'freeway', 'orbit', 'boarding', 'club-s', 'freeway-s', 'orbit-s', 'boarding-s', 'logo', 'ball', 'stage', 'nova-cool', 'nova-happy', 'nova-fierce', 'nova-worried', 'title-p', ...PAINTED]; let n = 0; const bar = $('#ldb');
-  await Promise.all([...names.map(k => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => { n++; if (bar) bar.style.width = (n / names.length) * 100 + '%'; r(); }; i.src = art(k); imgs[k] = i; })), ...['italic 800 40px "Barlow Condensed"', '700 20px "Barlow Condensed"', '40px "Bowlby One"', '40px "Bangers"'].map(f => document.fonts.load(f).catch(() => []))]);
+  const names = BOOT; let n = 0; const bar = $('#ldb');
+  await Promise.all([...names.map(k => fetchArt(k).then(() => { n++; if (bar) bar.style.width = (n / names.length) * 100 + '%'; })), ...['italic 800 40px "Barlow Condensed"', '700 20px "Barlow Condensed"', '40px "Bowlby One"', '40px "Bangers"'].map(f => document.fonts.load(f).catch(() => []))]);
   try { game = new Game($<HTMLCanvasElement>('#gl'), imgs); } catch (e) { $('#ld').innerHTML = '<p style="padding:24px;font-size:20px">This browser could not start 3D graphics. Try turning off battery saver, or open the game in another browser.</p>'; throw e; }
   game.settings = save.settings; game.onPause = () => void pauseMenu(); applySettings(); $('#ld')?.remove(); title(); Object.assign(window, { __bb: { game, save, act, audio } });
   void CHAPTERS;
+  // the rest arrives in the order it will be needed: the first hunt, faces, then the other worlds
+  void (async () => { for (const w of ['neon', 'space']) await loadWorlds([w]); await Promise.all(FACES_PAINTED.map(fetchArt)); for (const w of ['blue', 'yard', 'dust', 'sun']) await loadWorlds([w]); })();
 }
 void boot();

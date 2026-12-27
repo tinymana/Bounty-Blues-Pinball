@@ -122,7 +122,7 @@ function cabinet(b: Brush, top: boolean) {
 }
 
 /** where Nova's face sits across each wide painting, and how much of its width to show, so she lands between the slingshots */
-const LOW_CROP: Record<string, [number, number]> = { blue: [0.69, 0.72], yard: [0.77, 0.6] };
+const LOW_CROP: Record<string, [number, number]> = { blue: [0.69, 0.72], yard: [0.77, 0.6], dust: [0.76, 0.62], sun: [0.7, 0.68] };
 /** The lower third is the same on every table: Nova, the slings, the flippers. */
 export function paintLower(imgs: Imgs, world = ''): HTMLCanvasElement {
   const c = mk((X1 - X0) * PX, Math.round((SPLIT - BOT) * PX)), g = c.getContext('2d')!, b = new Brush(g, SPLIT);

@@ -78,3 +78,5 @@ table{width:100%;border-collapse:collapse;font-size:19px}td{padding:7px 4px;bord
 #hud:has(.choice)~#fx .shout,#hud:has(.choice)~#fx .pop{display:none}
 
 @media (min-aspect-ratio:9/10){.shout.sm{top:3%}}
+
+.loadart{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--ink);font:italic 800 26px 'Barlow Condensed',system-ui;color:var(--yellow)}
