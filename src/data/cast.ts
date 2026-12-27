@@ -8,11 +8,11 @@ export const FACES: Record<string, Face> = {
   mercury: { img: 'face-mercury', skin: '#a8643c', hair: 'buzz', hc: '#f4ead0', eyes: 'goggles', iris: '#ff8a1f', mouth: 'pick', coat: '#f4ead0', trim: '#e0281c', collar: 'high', acc: ['halo'], bg: '#c9582a', bg2: '#ffd23f', motif: 'rays' },
   conductor: { img: 'face-conductor', skin: '#7a4a36', hair: 'slick', hc: '#e8e2d0', eyes: 'monocle', iris: '#e0281c', mouth: 'neutral', beard: 'full', coat: '#12142c', trim: '#e0281c', collar: 'suit', jaw: 3, wide: 3, brow: 2, bg: '#5a0f1c', bg2: '#12142c', motif: 'bars' },
   // Neon District
-  lola: { skin: '#f0c49a', hair: 'bob', hc: '#2b4ba0', eyes: 'narrow', iris: '#ff3d6e', mouth: 'cig', coat: '#ff3d6e', bg: '#13245a', bg2: '#39a8d8', motif: 'city' },
-  fingers: { skin: '#caa07a', hair: 'receding', hc: '#3a2a20', eyes: 'round', iris: '#9be564', mouth: 'grin', beard: 'moustache', coat: '#4f6f3f', collar: 'suit', trim: '#ffd23f', bg: '#3a1750', bg2: '#ff8a1f', motif: 'grid' },
-  twins: { skin: '#e8b890', hair: 'mohawk', hc: '#39d8c8', eyes: 'normal', iris: '#ff3d6e', mouth: 'shout', coat: '#1a1c2c', trim: '#39d8c8', acc: ['tattoo', 'earring'], bg: '#ff5a2a', bg2: '#ffd23f', motif: 'rays' },
-  velvet: { skin: '#6e4230', hair: 'bun', hc: '#1c1a2e', eyes: 'closed', mouth: 'lips', coat: '#5a1f6e', trim: '#ffd23f', collar: 'robe', acc: ['earring'], bg: '#a0142c', bg2: '#ff8a5a', motif: 'record' },
-  ghostwire: { skin: '#dcd0c0', hair: 'sweep', hc: '#e8e2d0', eyes: 'visor', iris: '#39ff88', mouth: 'neutral', coat: '#14342c', trim: '#39ff88', hat: 'hood', hatc: '#14342c', bg: '#0a1a1c', bg2: '#1f5f4a', motif: 'grid' },
+  lola: { img: 'face-lola', skin: '#f0c49a', hair: 'bob', hc: '#2b4ba0', eyes: 'narrow', iris: '#ff3d6e', mouth: 'cig', coat: '#ff3d6e', bg: '#13245a', bg2: '#39a8d8', motif: 'city' },
+  fingers: { img: 'face-fingers', skin: '#caa07a', hair: 'receding', hc: '#3a2a20', eyes: 'round', iris: '#9be564', mouth: 'grin', beard: 'moustache', coat: '#4f6f3f', collar: 'suit', trim: '#ffd23f', bg: '#3a1750', bg2: '#ff8a1f', motif: 'grid' },
+  twins: { img: 'face-twins', skin: '#e8b890', hair: 'mohawk', hc: '#39d8c8', eyes: 'normal', iris: '#ff3d6e', mouth: 'shout', coat: '#1a1c2c', trim: '#39d8c8', acc: ['tattoo', 'earring'], bg: '#ff5a2a', bg2: '#ffd23f', motif: 'rays' },
+  velvet: { img: 'face-velvet', skin: '#6e4230', hair: 'bun', hc: '#1c1a2e', eyes: 'closed', mouth: 'lips', coat: '#5a1f6e', trim: '#ffd23f', collar: 'robe', acc: ['earring'], bg: '#a0142c', bg2: '#ff8a5a', motif: 'record' },
+  ghostwire: { img: 'face-ghostwire', skin: '#dcd0c0', hair: 'sweep', hc: '#e8e2d0', eyes: 'visor', iris: '#39ff88', mouth: 'neutral', coat: '#14342c', trim: '#39ff88', hat: 'hood', hatc: '#14342c', bg: '#0a1a1c', bg2: '#1f5f4a', motif: 'grid' },
   // Red Dust
   dynah: { skin: '#a8643c', hair: 'curls', hc: '#7a2412', eyes: 'normal', iris: '#ffb52e', mouth: 'grin', hat: 'goggles', trim: '#ffb52e', coat: '#8b3a1a', acc: ['freckles'], bg: '#f2a03f', bg2: '#e0281c', motif: 'flame' },
   sixgun: { skin: '#c98a5a', hair: 'long', hc: '#4a2a18', eyes: 'patch', iris: '#7de0ff', mouth: 'cig', beard: 'stubble', hat: 'cowboy', hatc: '#5a3212', trim: '#ffc247', coat: '#7a4422', collar: 'scarf', bg: '#c9582a', bg2: '#ffb870', motif: 'moon' },
@@ -39,20 +39,20 @@ export const FACES: Record<string, Face> = {
   cipher: { skin: '#c9cfda', hair: 'bald', eyes: 'visor', iris: '#ff3b2a', mouth: 'grill', coat: '#1a1c2c', trim: '#59637f', collar: 'armor', robot: true, bg: '#12142c', bg2: '#59637f', motif: 'grid' },
   fortissimo: { skin: '#a8643c', hair: 'curls', hc: '#2a1a14', eyes: 'normal', iris: '#ffb52e', mouth: 'shout', beard: 'full', coat: '#7a1f2b', trim: '#ffc247', collar: 'suit', wide: 9, jaw: 6, bg: '#e6421c', bg2: '#ffd23f', motif: 'rays' },
   // crew
-  marlowe: { skin: '#b07a58', hair: 'slick', hc: '#8a8478', eyes: 'narrow', iris: '#7de0ff', mouth: 'neutral', beard: 'stubble', hat: 'fedora', hatc: '#5a4a38', trim: '#2a1a14', coat: '#8a7250', bg: '#23303a', bg2: '#5f7f8f', motif: 'bars' },
-  gasket: { skin: '#7a4a36', hair: 'locs', hc: '#e6421c', eyes: 'normal', iris: '#ffc247', mouth: 'grin', hat: 'goggles', coat: '#2f8f88', trim: '#ffc247', acc: ['bandage'], bg: '#ff8a1f', bg2: '#ffd23f', motif: 'grid' },
-  pixel: { skin: '#e8c0a0', hair: 'bob', hc: '#39d8c8', eyes: 'round', iris: '#ff6f9a', mouth: 'smirk', coat: '#5a3a9a', trim: '#39d8c8', acc: ['phones', 'freckles'], bg: '#12142c', bg2: '#5a3a9a', motif: 'grid' },
-  suture: { skin: '#caa088', hair: 'receding', hc: '#c9cfda', eyes: 'monocle', iris: '#5fd6c9', mouth: 'neutral', beard: 'goatee', coat: '#8b2a2a', collar: 'lab', bg: '#14504f', bg2: '#5fd6c9', motif: 'waves' },
-  lucky: { skin: '#d8a070', hair: 'pomp', hc: '#1c1a2e', eyes: 'tint', iris: '#9be564', mouth: 'pick', coat: '#1f7f5a', trim: '#ffd23f', collar: 'suit', acc: ['scar'], bg: '#a0142c', bg2: '#fbe8c0', motif: 'dice' },
-  bolt: { skin: '#ffc247', hair: 'bald', eyes: 'round', iris: '#7de0ff', mouth: 'grill', coat: '#c9cfda', trim: '#e0281c', collar: 'armor', robot: true, wide: 10, jaw: -8, bg: '#23307a', bg2: '#5fd6c9', motif: 'stars' },
+  marlowe: { img: 'face-marlowe', skin: '#b07a58', hair: 'slick', hc: '#8a8478', eyes: 'narrow', iris: '#7de0ff', mouth: 'neutral', beard: 'stubble', hat: 'fedora', hatc: '#5a4a38', trim: '#2a1a14', coat: '#8a7250', bg: '#23303a', bg2: '#5f7f8f', motif: 'bars' },
+  gasket: { img: 'face-gasket', skin: '#7a4a36', hair: 'locs', hc: '#e6421c', eyes: 'normal', iris: '#ffc247', mouth: 'grin', hat: 'goggles', coat: '#2f8f88', trim: '#ffc247', acc: ['bandage'], bg: '#ff8a1f', bg2: '#ffd23f', motif: 'grid' },
+  pixel: { img: 'face-pixel', skin: '#e8c0a0', hair: 'bob', hc: '#39d8c8', eyes: 'round', iris: '#ff6f9a', mouth: 'smirk', coat: '#5a3a9a', trim: '#39d8c8', acc: ['phones', 'freckles'], bg: '#12142c', bg2: '#5a3a9a', motif: 'grid' },
+  suture: { img: 'face-suture', skin: '#caa088', hair: 'receding', hc: '#c9cfda', eyes: 'monocle', iris: '#5fd6c9', mouth: 'neutral', beard: 'goatee', coat: '#8b2a2a', collar: 'lab', bg: '#14504f', bg2: '#5fd6c9', motif: 'waves' },
+  lucky: { img: 'face-lucky', skin: '#d8a070', hair: 'pomp', hc: '#1c1a2e', eyes: 'tint', iris: '#9be564', mouth: 'pick', coat: '#1f7f5a', trim: '#ffd23f', collar: 'suit', acc: ['scar'], bg: '#a0142c', bg2: '#fbe8c0', motif: 'dice' },
+  bolt: { img: 'face-bolt', skin: '#ffc247', hair: 'bald', eyes: 'round', iris: '#7de0ff', mouth: 'grill', coat: '#c9cfda', trim: '#e0281c', collar: 'armor', robot: true, wide: 10, jaw: -8, bg: '#23307a', bg2: '#5fd6c9', motif: 'stars' },
   // rivals
-  jackal: { skin: '#a86a48', hair: 'spiky', hc: '#12142c', eyes: 'shades', iris: '#ff3b2a', mouth: 'smirk', beard: 'stubble', coat: '#3a3f4e', trim: '#ff3b2a', acc: ['scar'], bg: '#5a1a1a', bg2: '#ff5a2a', motif: 'moon' },
-  sable: { skin: '#5a3426', hair: 'ponytail', hc: '#c9cfda', eyes: 'narrow', iris: '#ffd23f', mouth: 'lips', coat: '#f4ead0', trim: '#12142c', acc: ['earring', 'tattoo'], bg: '#17335f', bg2: '#ffd23f', motif: 'rays' },
-  brick: { skin: '#d8a888', hair: 'buzz', hc: '#c9582a', eyes: 'patch', iris: '#7de0ff', mouth: 'gold', beard: 'handlebar', coat: '#4f6f3f', trim: '#c9cfda', collar: 'armor', wide: 9, jaw: 5, bg: '#2a3a1f', bg2: '#8fae4f', motif: 'bars' },
-  mirage: { skin: '#caa8d8', hair: 'long', hc: '#ff6fb0', eyes: 'visor', iris: '#8fe8f0', mouth: 'grin', coat: '#2b1f63', trim: '#ff6fb0', bg: '#14304a', bg2: '#b88aff', motif: 'waves' },
+  jackal: { img: 'face-jackal', skin: '#a86a48', hair: 'spiky', hc: '#12142c', eyes: 'shades', iris: '#ff3b2a', mouth: 'smirk', beard: 'stubble', coat: '#3a3f4e', trim: '#ff3b2a', acc: ['scar'], bg: '#5a1a1a', bg2: '#ff5a2a', motif: 'moon' },
+  sable: { img: 'face-sable', skin: '#5a3426', hair: 'ponytail', hc: '#c9cfda', eyes: 'narrow', iris: '#ffd23f', mouth: 'lips', coat: '#f4ead0', trim: '#12142c', acc: ['earring', 'tattoo'], bg: '#17335f', bg2: '#ffd23f', motif: 'rays' },
+  brick: { img: 'face-brick', skin: '#d8a888', hair: 'buzz', hc: '#c9582a', eyes: 'patch', iris: '#7de0ff', mouth: 'gold', beard: 'handlebar', coat: '#4f6f3f', trim: '#c9cfda', collar: 'armor', wide: 9, jaw: 5, bg: '#2a3a1f', bg2: '#8fae4f', motif: 'bars' },
+  mirage: { img: 'face-mirage', skin: '#caa8d8', hair: 'long', hc: '#ff6fb0', eyes: 'visor', iris: '#8fe8f0', mouth: 'grin', coat: '#2b1f63', trim: '#ff6fb0', bg: '#14304a', bg2: '#b88aff', motif: 'waves' },
   // others
-  broker: { skin: '#c98a6a', hair: 'bald', eyes: 'round', iris: '#ffc247', mouth: 'gold', beard: 'moustache', coat: '#3a2a5a', trim: '#ffc247', collar: 'suit', wide: 8, bg: '#12142c', bg2: '#7a5a1f', motif: 'record' },
-  anchor: { skin: '#e8c0a0', hair: 'bob', hc: '#ff8a1f', eyes: 'normal', iris: '#3fb8a0', mouth: 'shout', coat: '#2b4ba0', trim: '#fbe8c0', collar: 'suit', bg: '#e0281c', bg2: '#ffd23f', motif: 'rays' },
+  broker: { img: 'face-broker', skin: '#c98a6a', hair: 'bald', eyes: 'round', iris: '#ffc247', mouth: 'gold', beard: 'moustache', coat: '#3a2a5a', trim: '#ffc247', collar: 'suit', wide: 8, bg: '#12142c', bg2: '#7a5a1f', motif: 'record' },
+  anchor: { img: 'face-anchor', skin: '#e8c0a0', hair: 'bob', hc: '#ff8a1f', eyes: 'normal', iris: '#3fb8a0', mouth: 'shout', coat: '#2b4ba0', trim: '#fbe8c0', collar: 'suit', bg: '#e0281c', bg2: '#ffd23f', motif: 'rays' },
 };
 
 const pickOf = <T,>(r: () => number, a: T[]) => a[Math.floor(r() * a.length)];
