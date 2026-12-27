@@ -1,6 +1,8 @@
 name: Deploy to GitHub Pages
 on:
   push: { branches: [main] }
+  # if Pages is still set to "Deploy from a branch", GitHub publishes the raw source on every push; run again after it so the real build wins
+  workflow_run: { workflows: ["pages build and deployment"], types: [completed] }
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
