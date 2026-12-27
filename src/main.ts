@@ -49,7 +49,7 @@ async function hunt(b: Bounty, mods: Mods, o: { rival?: (typeof RIVALS)[number] 
   const ch = game.play({ mode: o.mode ?? 'contract', bounty: structuredClone(b), mods, rival: o.rival ?? null, seed: o.seed, ball: save.career?.ball, flip: save.career?.flip, keepScore: o.keep }); game.wireImpacts(); devPanel(); return ch;
 }
 const NOVA = ['Evening. Do not get up.', 'I have a ship to pay for. Shall we?', 'You can run. It counts as exercise.', 'I only need you alive-ish.', 'Nothing personal. Well. A little personal.', 'Let’s make some noise.'];
-async function captureScene(b: Bounty, art0 = 'boarding') { audio.music('extraction'); await playComic(document.body, [{ art: art0, focus: [0.42, 0.3, 1.2], nova: 'dash', text: '', sfx: 'GOTCHA!' }, { face: '__b', who: b.name, text: b.lines.caught }, { art: 'title', focus: [0.95, 0.2, 1.5], nova: 'cool', who: 'Nova', text: ['Mind your head on the way in.', 'Another verse, same as the first.', 'Buckle up. The last guest was sick on that seat.', 'That is rent. Some of it.'][b.name.length % 4] }], 3, b); }
+async function captureScene(b: Bounty, art0 = 'boarding') { audio.music('extraction'); await playComic(document.body, [{ art: art0, focus: [0.42, 0.3, 1.2], nova: 'dash', text: '', sfx: 'GOTCHA!' }, { face: '__b', who: b.name, text: b.lines.caught }, { art: 'skyline', focus: [0.75, 0.18, 1.2], nova: 'cool', who: 'Nova', text: ['Mind your head on the way in.', 'Another verse, same as the first.', 'Buckle up. The last guest was sick on that seat.', 'That is rent. Some of it.'][b.name.length % 4] }], 3, b); }
 
 async function careerHunt(key: string) {
   const k = S.contractOf(c(), key); if (!k || !C.canTake(c(), k)) return; const b = C.contractBounty(k); C.take(c(), k); persist(); const m = C.mods(c());
@@ -138,7 +138,7 @@ function devPanel() {
 // ---------- boot ----------
 async function boot() {
   const g = $('.grain'); g.style.backgroundImage = `url(${grainTile().toDataURL()})`; const p = el('<div style="position:fixed;top:0;padding-top:env(safe-area-inset-top,0px)"></div>'); document.body.append(p); document.documentElement.style.setProperty('--satpx', String(p.offsetHeight)); p.remove();
-  const names = ['title', 'club', 'freeway', 'orbit', 'boarding', 'title-s', 'club-s', 'freeway-s', 'orbit-s', 'boarding-s', 'logo', 'ball', 'stage', 'nova-cool', 'nova-happy', 'nova-fierce', 'nova-worried', 'title-p']; let n = 0; const bar = $('#ldb');
+  const names = ['title', 'skyline', 'skyline-s', 'club', 'freeway', 'orbit', 'boarding', 'club-s', 'freeway-s', 'orbit-s', 'boarding-s', 'logo', 'ball', 'stage', 'nova-cool', 'nova-happy', 'nova-fierce', 'nova-worried', 'title-p']; let n = 0; const bar = $('#ldb');
   await Promise.all([...names.map(k => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => { n++; if (bar) bar.style.width = (n / names.length) * 100 + '%'; r(); }; i.src = art(k); imgs[k] = i; })), ...['italic 800 40px "Barlow Condensed"', '700 20px "Barlow Condensed"', '40px "Bowlby One"', '40px "Bangers"'].map(f => document.fonts.load(f).catch(() => []))]);
   try { game = new Game($<HTMLCanvasElement>('#gl'), imgs); } catch (e) { $('#ld').innerHTML = '<p style="padding:24px;font-size:20px">This browser could not start 3D graphics. Try turning off battery saver, or open the game in another browser.</p>'; throw e; }
   game.settings = save.settings; game.onPause = () => void pauseMenu(); applySettings(); $('#ld')?.remove(); title(); Object.assign(window, { __bb: { game, save, act, audio } });

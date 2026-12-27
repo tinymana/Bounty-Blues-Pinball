@@ -16,7 +16,7 @@ import { art, esc } from './dom';
 const top = (t: string, back = 'hub') => `<div class="top"><button class="back" data-a="${back}" aria-label="Back">←</button><h2>${t}</h2></div>`;
 const stars = (d: number) => `<span class="stars" aria-label="Difficulty ${d} of 5">${'★'.repeat(d)}<i>${'★'.repeat(5 - d)}</i></span>`;
 const ink = (s: string) => s.replace('<svg class="portrait', '<svg class="portrait');
-export const ART_OF: Record<string, string> = { neon: 'freeway', dust: 'title', yard: 'orbit', blue: 'club', sun: 'boarding', space: 'orbit' };
+export const ART_OF: Record<string, string> = { neon: 'freeway', dust: 'skyline', yard: 'orbit', blue: 'club', sun: 'boarding', space: 'orbit' };
 
 export const menu = (s: Save) => `<div class="screen menu" style="--bg:url(${art('freeway')})"><img src="${art('logo')}" alt="Bounty Blues Pinball"><nav>
 <button class="mi" data-a="career" ${s.career ? '' : 'disabled'}>Continue career<small>${s.career ? `Season ${season(s.career)}, week ${s.career.week}. ${money(s.career.credits)} credits` : 'No career yet'}</small></button>
@@ -48,7 +48,7 @@ export function hub(c: Career) {
   const ch = CHAPTERS[c.chapter], goal = !ch ? 'Fly free. Take what work you like.' : c.rep < ch.rep ? `Build your name: ${c.rep} of ${ch.rep} reputation` : ch.goal;
   return `<div class="screen hub">${stat(c)}<div class="goal">${esc(goal)}</div>${shipSvg(c.planet, c.crew.map(id => portrait(FACES[id])), c.contracts.filter(k => !c.seen.includes(k.key)).length, c.hull)}</div>`;
 }
-export const windowView = (c: Career) => `<div class="screen window" data-a="hub">${view(c.planet, 390, 760, 'big')}<div style="position:absolute;left:20px;right:20px;bottom:calc(var(--sab) + 40px)"><h2 style="font-size:34px;color:var(--yellow);-webkit-text-stroke:7px #05060f;paint-order:stroke fill">${TABLES.find(t => t.id === c.planet)?.name}</h2><p class="big" style="text-shadow:0 2px 4px #000">${TABLES.find(t => t.id === c.planet)?.blurb}</p></div></div>`;
+export const windowView = (c: Career) => `<div class="screen window" data-a="hub">${view(c.planet, Math.max(320, innerWidth), Math.max(400, innerHeight), 'big')}<div style="position:absolute;left:20px;right:20px;bottom:calc(var(--sab) + 40px)"><h2 style="font-size:34px;color:var(--yellow);-webkit-text-stroke:7px #05060f;paint-order:stroke fill">${TABLES.find(t => t.id === c.planet)?.name}</h2><p class="big" style="text-shadow:0 2px 4px #000">${TABLES.find(t => t.id === c.planet)?.blurb}</p></div></div>`;
 
 export function cockpit(c: Career) {
   const P: Record<string, [number, number]> = { neon: [90, 110], dust: [270, 170], yard: [110, 270], blue: [285, 350], sun: [160, 440] }, open = new Set(openTables(c).map(t => t.id)), off = 1 - [0, 0.3, 0.55][c.up.travel ?? 0];

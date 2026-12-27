@@ -54,7 +54,7 @@ export class GameSession {
     this.ai = new BountyAI((bounty?.pace ?? 0) * mods.lead);
     this.ballsLeft = mods.balls;
     this.pf.ev = {
-      shot: (id, b, d) => this.onShot(id, b, d?.x ?? b?.x ?? 0, d?.y ?? b?.y ?? 0),
+      shot: (id, b, d) => this.onShot(id, b, b?.x ?? d?.x ?? 0, b?.y ?? d?.y ?? 24),
       coil: (kind, x, y, power = 1) => { if (kind === 'plunge') { this.charged = true; } emit('coil', { kind, x, y, power }); },
       drain: b => this.onDrain(b),
       tilt: l => { emit('tilt', l); if (l >= 1) emit('say', { text: 'TILT', big: true, voice: 'Tilt.' }); },
@@ -136,7 +136,7 @@ export class GameSession {
     this.emit('light', 'midnight'); this.emit('music', 'multiball'); this.emit('say', { text: 'MIDNIGHT MULTIBALL', sub: 'Five balls. Every shot is a jackpot.', big: true, voice: 'Midnight multiball!' });
     this.addBalls(Math.max(0, 5 - this.pf.world.balls.filter(b => !b.fake).length)); this.relight();
   }
-  addBalls(n: number) { for (let i = 0; i < n; i++) this.pf.after(0.5 + i * 0.95, () => { if (!this.over) this.pf.autoServe(0.62 + this.rand() * 0.38); }); }
+  addBalls(n: number) { for (let i = 0; i < n; i++) this.pf.after(0.5 + i * 0.95, () => { if (!this.over && this.pf.world.balls.filter(b => !b.fake).length < 6) this.pf.autoServe(0.62 + this.rand() * 0.38); }); }
 
   // ---- draining ----
   private onDrain(b: Ball) {

@@ -58,7 +58,7 @@ export const streets: EnvDef = {
 export const rooftops: EnvDef = {
   id: 'rooftops', name: 'Skyline Rooftops', table: 'neon', tag: 'Forty floors up, Neon District',
   pal: { floor: '#0d1a44', floor2: '#40216e', accent: '#ffd23f', glow: '#ff5a2a', line: '#8fe3ff' },
-  art: { key: 'title', focus: [0.56, 0.36, 1.6] }, entry: { x: -0.5, y: 21, vx: 6, vy: -4 },
+  art: { key: 'skyline', focus: [0.2, 0.36, 1.3] }, entry: { x: -0.5, y: 21, vx: 6, vy: -4 },
   labels: { leftOrbit: 'Ledge run', rightOrbit: 'Fire escape', center: 'Rooftop jump', towerL: 'West mast', towerR: 'East mast', towerC: 'Crown mast', billboard: 'Spinning billboard', tank: 'Water tanks', chopper: 'Air taxi pad' },
   shots: ['leftOrbit', 'rightOrbit', 'center', 'towerL', 'towerR', 'towerC', 'billboard', 'tank', 'chopper'],
   exit: 'center', skill: 'tank', music: 'pursuit',
@@ -106,7 +106,7 @@ export const freeway: EnvDef = {
 export const spaceport: EnvDef = {
   id: 'spaceport', name: 'Port Meridian', table: 'neon', tag: 'Spaceport, Neon District',
   pal: { floor: '#16203f', floor2: '#5c2a2a', accent: '#ffd23f', glow: '#ff5a2a', line: '#fce9bf' },
-  art: { key: 'title', focus: [0.6, 0.5, 1.4] }, entry: { x: 0, y: 23, vx: 4, vy: -5 },
+  art: { key: 'skyline', focus: [0.6, 0.6, 1.1] }, entry: { x: 0, y: 23, vx: 4, vy: -5 },
   labels: { leftOrbit: 'Taxiway', rightOrbit: 'Customs', secL: 'Port security', secR: 'Dock security', center: 'Launch ramp', pods: 'Fuel pods', radar: 'Radar dish', spinner: 'Clearance codes', hangar: 'Hangar doors' },
   shots: ['leftOrbit', 'rightOrbit', 'secL', 'secR', 'center', 'pods', 'radar', 'spinner'],
   exit: 'center', skill: 'pods', music: 'combat',

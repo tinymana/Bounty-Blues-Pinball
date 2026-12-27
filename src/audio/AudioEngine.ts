@@ -2,6 +2,8 @@ import { bank, brass, piano, pluck, sax } from './synth';
 import { SECTIONS, Section, chord, scale } from './music';
 
 export interface Volumes { master: number; music: number; sfx: number; voice: number }
+/** balanced for phone speakers: less sub-bass, more reed, brass and cymbal */
+const BAL: Record<string, number> = { bass: 0.52, piano: 2.1, sax: 1.75, brass: 1.9, guitar: 1.8 };
 const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 export class AudioEngine {
@@ -41,10 +43,10 @@ export class AudioEngine {
 
   music(name: string) { if (this.name === name) return; this.name = name; this.sec = SECTIONS[name] ?? null; this.step = 0; if (this.ctx) this.nextT = Math.max(this.nextT, this.ctx.currentTime + 0.05); }
   private note(k: string, midi: number, t: number, g: number, dur = 9, wet = 0) {
-    const L = this.inst[k]; if (!L) return; let o = L[0]; for (const q of L) if (Math.abs(q.root - midi) < Math.abs(o.root - midi)) o = q;
+    const L = this.inst[k]; if (!L) return; g *= BAL[k] ?? 1; let o = L[0]; for (const q of L) if (Math.abs(q.root - midi) < Math.abs(o.root - midi)) o = q;
     const x = this.ctx!, s = x.createBufferSource(); s.buffer = o.b; s.playbackRate.value = 2 ** ((midi - o.root) / 12); const v = x.createGain(); v.gain.setValueAtTime(g, t); if (dur < 5) { v.gain.setValueAtTime(g, t + Math.max(0.02, dur - 0.05)); v.gain.linearRampToValueAtTime(0, t + dur + 0.06); } s.connect(v); v.connect(this.bus.music); if (wet) { const w = x.createGain(); w.gain.value = wet; v.connect(w).connect(this.room); } s.start(t); if (dur < 5) s.stop(t + dur + 0.1);
   }
-  private drum(k: string, t: number, g: number, r = 1) { const b = this.B[k]; if (!b) return; const x = this.ctx!, s = x.createBufferSource(); s.buffer = b; s.playbackRate.value = r; const v = x.createGain(); v.gain.value = g; s.connect(v).connect(this.bus.music); s.start(t); }
+  private drum(k: string, t: number, g: number, r = 1) { const b = this.B[k]; if (!b) return; const x = this.ctx!, s = x.createBufferSource(); s.buffer = b; s.playbackRate.value = r; const v = x.createGain(); v.gain.value = g * (k === 'kick' || k === 'tom' ? 0.8 : 1.6); s.connect(v).connect(this.bus.music); s.start(t); }
 
   /** eighth-note grid with swing; 8 steps a bar */
   private schedule() {

@@ -16,7 +16,7 @@ export const ruby = B({
 export const undertaker = B({
   id: 'undertaker', name: 'The Undertaker', alias: 'Mr. Mould', ep: 'Rest in Pieces', table: 'yard', d: 3, pay: 120000, crime: 'Salvage piracy, grave robbing, impersonating a priest',
   history: 'Buries ships with the crew still arguing. Polite about it. Sends flowers.', last: 'The Breakers, a salvage field in The Graveyard',
-  cond: 'His armour comes off in layers, and he fights best with company: expect several balls at once.', cap: 'Dead or alive. He says he does not mind which.', opt: ['noDrain', 'secret', 'combo5'],
+  cond: 'His armor comes off in layers, and he fights best with company: expect several balls at once.', cap: 'Dead or alive. He says he does not mind which.', opt: ['noDrain', 'secret', 'combo5'],
   lines: ['I have a plot reserved for you, Miss Vale. Lovely view of nothing.', ['Do lie down. You look tired.', 'Everyone comes to me eventually.', 'Shall I measure you now?'], ['That casket was antique.', 'How very rude.'], 'Another day, then. I am patient.', 'Ah. So this is what it is like from the inside.'],
   start: 'scrap', x: { featured: true, chapter: 2 },
   stages: {
@@ -44,7 +44,7 @@ export const midnight = B({
 export const mercury = B({
   id: 'mercury', name: 'Saint Mercury', alias: 'Patron of Getaways', ep: 'Terminal Velocity', table: 'neon', d: 4, pay: 250000, crime: 'Eighty-one getaways, zero parking tickets paid',
   history: 'Drives for whoever is leaving. Has never been seen from the front.', last: 'Ringway 9, doing three times the limit',
-  cond: 'Everything is timed and nearly everything alternates. Left, right, left, right, breathe.', cap: 'Alive. He would like his licence back.', opt: ['fast', 'combo5', 'noDrain'],
+  cond: 'Everything is timed and nearly everything alternates. Left, right, left, right, breathe.', cap: 'Alive. He would like his license back.', opt: ['fast', 'combo5', 'noDrain'],
   lines: ['Bless you for trying. Try faster.', ['Was that you, back there?', 'Peace be with you. Also: exhaust.', 'I have time for a sandwich.'], ['Ooh! Nice line!', 'She drafted me!'], 'Go in peace. Slowly.', 'You know what? Fair. That was a beautiful corner.'],
   start: 'ring', x: { featured: true, chapter: 3 },
   stages: {
@@ -60,17 +60,17 @@ export const mercury = B({
 export const conductor = B({
   id: 'conductor', name: 'The Conductor', alias: 'Cassius Reed', ep: 'Coda', table: 'sun', d: 5, pay: 1000000, weeks: 6, pace: 0.34, crime: 'Founder of the Orchestra. Everything, everywhere, in time',
   history: 'Nobody has heard his voice and worked again. He writes his orders as sheet music. He taught you to fly.', last: 'Black Sun, by way of everywhere you have ever been',
-  cond: 'Five movements across all five worlds. He rotates armour, closes ramps, launches drones and wrecks the table under you.', cap: 'Alive. You have questions.', opt: ['noDrain', 'combo5', 'score'],
+  cond: 'Five movements across all five worlds. He rotates armor, closes ramps, launches drones and wrecks the table under you.', cap: 'Alive. You have questions.', opt: ['noDrain', 'combo5', 'score'],
   lines: ['Hello, Nova. You are flat. You were always a little flat.', ['From the top. Slower.', 'I put that bounty on you to keep you moving. You are welcome.', 'Watch my hands, not my face. First thing I ever taught you.', 'Every debt you paid, you paid to me.'], ['Good. GOOD. Again.', 'There she is.', 'You practised.'], 'You rushed the ending. Come back when you can hear it.', 'You came in exactly on the beat. I could not be prouder. Put the cuffs on.'],
   start: 'one', x: { featured: true, boss: true, chapter: 5 },
   stages: {
     one: st('club', 'First Movement: Neon', 1, [hit('drums', 6, 'Drown out his drummer'), hit('guards', 3, 'Drop the string section', { start: act({ raise: 'guards' }) })], 'Take the stage door', { next: 'two', quote: 'You always did practise in bars.' }),
-    two: st('train', 'Second Movement: Dust', 2, [hp({ engine: 2, armor: 3 }, 'Break the armoured convoy', ['block', 'dash'], 11, { start: act({ dust: 25 }) }), alt('leftRamp', 'rightRamp', 2, 'Alternate the ramps', 70)], 'Board the caboose', { next: 'three' }),
+    two: st('train', 'Second Movement: Dust', 2, [hp({ engine: 2, armor: 3 }, 'Break the armored convoy', ['block', 'dash'], 11, { start: act({ dust: 25 }) }), alt('leftRamp', 'rightRamp', 2, 'Alternate the ramps', 70)], 'Board the caboose', { next: 'three' }),
     three: st('scrapyard', 'Third Movement: The Dead', 3, [hit('hulls', 3, 'Strip the hulls', { start: act({ drift: 10 }, { magnet: ['magnet', true] }), done: act({ balls: 2 }) }), hit(['satL', 'satR', 'core'], 8, 'Silence the relays', { start: act({ drift: 0 }) })], 'Breach the hatch', { next: 'four' }),
     four: st('casino', 'Fourth Movement: The Tide', 2, [hit('wheel', 1, 'Bet it all on the wheel', { time: 60 }), hit(['slots', 'chips'], 8, 'Break his bank')], 'Take the VIP door', { next: 'five', quote: 'I taught you never to gamble. Did you listen to any of it?' }),
     five: st('gates', 'Fifth Movement: Black Sun', 3, [hp({ barrier: 5 }, 'Batter the shield ring', ['drones', 'block'], 10), hit('turret', 8, 'Silence the turrets', { start: act({ deploy: 'droneA' }, { deploy: 'droneB' }, { balls: 1 }) })], 'Through the docking core', { next: 'heart' }),
     heart: st('core', 'Cadenza', 3, [hit('override', 2, 'Throw the overrides upstairs', { say: 'Get up to the control deck.' }), hp({ reactor: 6 }, 'Overload the reactor', ['wreck', 'fire', 'block'], 9)], 'Take the lift to his ship', { next: 'chase', doa: true, quote: 'Mind the reactor, child. It is older than your ship.' }),
-    chase: st('orbit', 'The Last Call', 3, [hp({ shield: 3 }, 'Break his armour', ['shield', 'fire', 'dash'], 8), hp({ engineL: 3, engineR: 3 }, 'Burn both engines', ['fire', 'dash', 'shield', 'wreck'], 8)], 'Board the flagship', { ship: 'cruiser', next: 'coda' }),
+    chase: st('orbit', 'The Last Call', 3, [hp({ shield: 3 }, 'Break his armor', ['shield', 'fire', 'dash'], 8), hp({ engineL: 3, engineR: 3 }, 'Burn both engines', ['fire', 'dash', 'shield', 'wreck'], 8)], 'Board the flagship', { ship: 'cruiser', next: 'coda' }),
     coda: st('boarding', 'Coda', 4, [hit('console', 3, 'Cut the orchestra off', { start: act({ balls: 1 }) }), hit('vault', 3, 'Break the last door', { start: act({ raise: 'vault' }) }), hit('guard', 6, 'Clear the podium')], 'Take the baton'),
   },
 });

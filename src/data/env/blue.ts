@@ -40,8 +40,8 @@ export const reef: EnvDef = {
 };
 
 export const marina: EnvDef = {
-  id: 'marina', name: 'Millionaire’s Row', table: 'blue', tag: 'Yacht harbour, Blue Paradise', pal: { ...pal, floor2: '#2ab0b0' }, art: { key: 'title', focus: [0.55, 0.42, 1.5] }, entry: { x: -2, y: 22, vx: 6, vy: -3 },
-  labels: { leftOrbit: 'Breakwater', rightOrbit: 'Open sea', center: 'Boat launch', yacht: 'Luxury yacht', buoys: 'Racing buoys', jetty: 'Jetty guards', speedboat: 'Speedboat', spinner: 'Harbour light' },
+  id: 'marina', name: 'Millionaire’s Row', table: 'blue', tag: 'Yacht harbor, Blue Paradise', pal: { ...pal, floor2: '#2ab0b0' }, art: { key: 'skyline', focus: [0.12, 0.35, 1.5] }, entry: { x: -2, y: 22, vx: 6, vy: -3 },
+  labels: { leftOrbit: 'Breakwater', rightOrbit: 'Open sea', center: 'Boat launch', yacht: 'Luxury yacht', buoys: 'Racing buoys', jetty: 'Jetty guards', speedboat: 'Speedboat', spinner: 'Harbor light' },
   shots: ['leftOrbit', 'rightOrbit', 'center', 'yacht', 'buoys', 'jetty', 'speedboat', 'spinner'], exit: 'center', skill: 'buoys', music: 'pursuit',
   devices: [
     orbitL(126), orbitR(54), ...orbitSensors(),

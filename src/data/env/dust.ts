@@ -4,7 +4,7 @@ import { homeL, homeR, island, orbitL, orbitR, orbitSensors } from './_kit';
 const pal = { floor: '#5a2312', floor2: '#c9582a', accent: '#ffd23f', glow: '#ff8a1f', line: '#ffe9a8' };
 
 export const colony: EnvDef = {
-  id: 'colony', name: 'Last Water', table: 'dust', tag: 'Mining colony, Red Dust', pal, art: { key: 'title', focus: [0.06, 0.12, 2.2] }, entry: { x: 1, y: 23, vx: -5, vy: -6 },
+  id: 'colony', name: 'Last Water', table: 'dust', tag: 'Mining colony, Red Dust', pal, art: { key: 'orbit', focus: [0.24, 0.1, 2.0] }, entry: { x: 1, y: 23, vx: -5, vy: -6 },
   labels: { leftOrbit: 'Dry creek', rightOrbit: 'Stage road', leftRamp: 'Water tower', dynamite: 'Dynamite crates', saloon: 'Saloon', cactus: 'Cactus patch', sheriff: 'Bounty posters', cart: 'Runaway wagon', spinner: 'Windmill' },
   shots: ['leftOrbit', 'rightOrbit', 'leftRamp', 'dynamite', 'saloon', 'cactus', 'sheriff', 'cart', 'spinner'], exit: 'saloon', skill: 'cactus', music: 'investigation',
   devices: [

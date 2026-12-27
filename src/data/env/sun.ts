@@ -5,7 +5,7 @@ const ring = (R: number, arcs: [number, number][], tag = 'barrier'): Part[] => a
 
 /** two counter-rotating shield walls around the docking core */
 export const gates: EnvDef = {
-  id: 'gates', name: 'The Outer Ring', table: 'sun', tag: 'Defence ring, Black Sun', pal, art: { key: 'boarding', focus: [0.8, 0.4, 1.4] }, entry: { x: 0, y: 21.5, vx: 6, vy: -4 },
+  id: 'gates', name: 'The Outer Ring', table: 'sun', tag: 'Defense ring, Black Sun', pal, art: { key: 'boarding', focus: [0.8, 0.4, 1.4] }, entry: { x: 0, y: 21.5, vx: 6, vy: -4 },
   labels: { leftOrbit: 'Patrol route', rightOrbit: 'Supply route', leftRamp: 'Service gantry', rightRamp: 'Gun gantry', core: 'Docking core', barrier: 'Shield barrier', turret: 'Turrets', drone: 'Security drones', spinner: 'Access codes' },
   shots: ['leftOrbit', 'rightOrbit', 'leftRamp', 'rightRamp', 'core', 'barrier', 'turret', 'spinner'], exit: 'core', skill: 'turret', music: 'combat',
   devices: [
