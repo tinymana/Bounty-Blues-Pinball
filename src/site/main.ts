@@ -18,3 +18,13 @@ $('#posters').innerHTML = BOUNTIES.map((b, i) => `<figure style="--r:${[-1.6, 1,
 $('#ship').innerHTML = shipSvg('neon', ['gasket', 'marlowe', 'bolt', 'pixel'], 3, 80, ['lola', 'johnny', 'fingers']);
 document.querySelectorAll('#ship .room').forEach(r => { r.removeAttribute('tabindex'); r.removeAttribute('role'); });
 $('#tables').innerHTML = ([['streets', 'Neon District', 'Subway ramps, spinning billboards, a cellar trapdoor nobody mentions.'], ['train', 'Red Dust', 'A freight train through the middle of the table. Dust storms push the ball. You can feel it coming.'], ['scrapyard', 'The Graveyard', 'Turning satellites and a salvage magnet that wants your ball.'], ['casino', 'Blue Paradise', 'A working roulette wheel. It drags the ball, and the pocket pays.'], ['core', 'Black Sun', 'Rotating shields, a reactor, and a control deck upstairs with its own flippers.']] as const).map(([k, n, t]) => `<article><img src="art/shot-${k}.webp" alt="${n} table" loading="lazy"><h3>${n}</h3><p>${t}</p></article>`).join('');
+
+/** the story reel: clips play one after another, only while on screen */
+const REEL: [string, string][] = [['intro-1', 'Nova Vale. Independent bounty hunter. Independent meaning: nobody else is paying.'], ['intro-2', '“I inherited the ship. I did not know the ship had inherited the debt.”'], ['ch2-1', '“You want a free one, Vale? I have a tape with your name on it. Literally.”'], ['ch3-1', 'Captain Cassius Reed taught her to fly. She went to the funeral. So did he.'], ['ch4-2', '“Set course for Black Sun.”']];
+{ const reel = $('#reel'), line = $('#line'); let n = 0, seen = false; line.textContent = REEL[0][1];
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const play = () => { const [k, t] = REEL[n], v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = `art/cut-${k}.mp4`;
+      v.addEventListener('playing', () => { v.classList.add('go'); line.textContent = t; [...reel.children].forEach(c => { if (c !== v) c.remove(); }); }, { once: true });
+      v.addEventListener('ended', () => setTimeout(() => { n = (n + 1) % REEL.length; play(); }, 700)); v.addEventListener('error', () => v.remove()); reel.append(v); if (seen) void v.play().catch(() => {}); };
+    new IntersectionObserver(es => { const on = es[es.length - 1].isIntersecting; if (on && !seen && !reel.querySelector('video')) { seen = true; play(); return; } seen = on; reel.querySelectorAll('video').forEach(v => (on && !v.ended ? void v.play().catch(() => {}) : v.pause())); }, { threshold: 0.3 }).observe(reel);
+  } }

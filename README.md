@@ -49,3 +49,5 @@ Key art and logo supplied by Tiny Mana Studios. Portraits, ship interior, playfi
 1. `python3 tools/art_batch.py <folder>` turns `pf-*`, `m-*` and `face-*` PNGs into web files in `public/art`. Flat backgrounds on `m-*` and `face-*` are removed automatically.
 2. List the new keys in `src/data/art.ts` under the world that uses them. A `pf-<playfield id>` floor is picked up by name. Portraits also need `img` on their entry in `src/data/cast.ts`.
 3. `python3 tools/site_shots.py` refreshes the website screenshots (needs `npx vite --port 5199`).
+
+Animated story scenes: put 4:3 clips named `cut-<scene>.mp4` in a folder and run `tools/clip_batch.sh <folder>`. The matching `cut-<scene>.webp` stays underneath as the first frame, and is what people see on slow lines or with reduced motion.

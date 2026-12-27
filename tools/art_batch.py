@@ -29,5 +29,10 @@ for f in sorted(glob.glob(f'{U}/**/*.png', recursive=True)):
     elif k.startswith('m-'):
         im = Image.fromarray(cut(f, 16, 90 if k in ('m-van', 'm-pirate', 'm-building', 'm-guard', 'm-watertank', 'm-sentry', 'm-submarine', 'm-yacht', 'm-convoy', 'm-freight', 'm-saloon', 'm-deckhand', 'm-reactor', 'm-turret') else 0)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()); im.thumbnail((512, 512), Image.LANCZOS)
         p = Image.new('RGBA', (512, 512), (5, 6, 15, 0)); p.paste(im, ((512 - im.width) // 2, 512 - im.height)); print(k, 'aspect', round(im.width / im.height, 3)); save(p, k, 88)
+    elif k.startswith('planet-'):  # lit from the front on pure black: anything black and joined to the edge is sky
+        a = np.asarray(Image.open(f).convert('RGB')).astype(np.float32); d = nd.gaussian_filter(a.max(2), 0.8); lab, n = nd.label(d < 14); edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); size = np.bincount(lab.ravel())
+        out = np.isin(lab, edge[edge > 0]) if k != 'planet-neon' else (lab > 0) & (np.isin(lab, edge[edge > 0]) | (size[lab] > 400))
+        al = nd.gaussian_filter((~out).astype(np.float32), 1.0) if k != 'planet-sun' else np.where(nd.binary_dilation(out, iterations=26), np.clip(a.max(2) / 150, 0, 1), 1)
+        im = Image.fromarray(np.dstack([a, al * 255]).astype(np.uint8)); save(im.resize((420, 420), Image.LANCZOS), k, 86)
     elif k.startswith('face-'):
         im = Image.fromarray(cut(f, 26, 0 if k in ('face-johnny', 'face-midnight', 'face-mercury', 'face-conductor') else 120, k in ('face-sixgun', 'face-preacher'))); save(im.resize((640, round(640 * im.height / im.width)), Image.LANCZOS), k, 86)

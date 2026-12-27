@@ -1,5 +1,5 @@
 import { ENVS } from './data/env';
-import { BOOT, FACES_PAINTED, ROOMS, SCENE_ART, WORLD_ART } from './data/art';
+import { BOOT, FACES_PAINTED, GOT, PLANETS, ROOMS, SCENE_ART, WORLD_ART } from './data/art';
 import '@fontsource/bowlby-one/latin-400.css'; import '@fontsource/bangers/latin-400.css';
 import '@fontsource/barlow-condensed/latin-500.css'; import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css'; import '@fontsource/barlow-condensed/latin-800.css'; import '@fontsource/barlow-condensed/latin-800-italic.css';
 import './ui/style.css';
@@ -15,7 +15,7 @@ import { CHAPTERS, REACT, SCENES } from './data/story';
 import { BASE_MODS, Mods } from './missions/GameSession';
 import type { Bounty } from './missions/types';
 import { Done, Game } from './ui/Game';
-import { episodeCard, playComic } from './ui/comic';
+import { episodeCard, playComic, preloadClips } from './ui/comic';
 import { $, art, el, esc, wait } from './ui/dom';
 import * as S from './ui/screens';
 import { grainTile } from './render/floor';
@@ -52,7 +52,7 @@ async function hunt(b: Bounty, mods: Mods, o: { rival?: (typeof RIVALS)[number] 
   const ch = game.play({ mode: o.mode ?? 'contract', bounty: structuredClone(b), mods, rival: o.rival ?? null, seed: o.seed, ball: save.career?.ball, flip: save.career?.flip, keepScore: o.keep }); game.wireImpacts(); devPanel(); return ch;
 }
 const NOVA = ['Evening. Do not get up.', 'I have a ship to pay for. Shall we?', 'You can run. It counts as exercise.', 'I only need you alive-ish.', 'Nothing personal. Well. A little personal.', 'Let’s make some noise.'];
-async function captureScene(b: Bounty, art0 = 'boarding') { audio.music('extraction'); await playComic(document.body, [{ art: art0, focus: [0.42, 0.3, 1.2], nova: 'dash', text: '', sfx: 'GOTCHA!' }, { face: '__b', who: b.name, text: b.lines.caught }, { art: 'skyline', focus: [0.75, 0.18, 1.2], nova: 'cool', who: 'Nova', text: ['Mind your head on the way in.', 'Another verse, same as the first.', 'Buckle up. The last guest was sick on that seat.', 'That is rent. Some of it.'][b.name.length % 4] }], 3, b); }
+async function captureScene(b: Bounty, art0 = 'boarding') { audio.music('extraction'); await playComic(document.body, [{ art: art0, focus: [0.42, 0.3, 1.2], nova: 'dash', text: '', sfx: 'GOTCHA!' }, GOT[b.id] ? { cut: GOT[b.id], who: b.name, text: b.lines.caught } : { face: '__b', who: b.name, text: b.lines.caught }, { art: 'skyline', focus: [0.75, 0.18, 1.2], nova: 'cool', who: 'Nova', text: ['Mind your head on the way in.', 'Another verse, same as the first.', 'Buckle up. The last guest was sick on that seat.', 'That is rent. Some of it.'][b.name.length % 4] }], 3, b); }
 
 async function careerHunt(key: string) {
   const k = S.contractOf(c(), key); if (!k || !C.canTake(c(), k)) return; const b = C.contractBounty(k); C.take(c(), k); persist(); const m = C.mods(c());
@@ -161,6 +161,6 @@ async function boot() {
   void CHAPTERS;
   // the rest arrives in the order it will be needed: the first hunt, faces, then the other worlds
   const warm = (ks: string[]) => Promise.all(ks.map(k => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = art(k); })));
-  void (async () => { await warm(SCENE_ART.slice(0, 3)); for (const w of ['neon', 'space']) await loadWorlds([w]); await warm(ROOMS); await warm(FACES_PAINTED); await warm(SCENE_ART.slice(3)); for (const w of ['blue', 'yard', 'dust', 'sun']) await loadWorlds([w]); })();
+  void (async () => { await warm(SCENE_ART.slice(0, 3)); if (!save.career) preloadClips(SCENES.intro.panels); for (const w of ['neon', 'space']) await loadWorlds([w]); await warm([...ROOMS, ...PLANETS]); await warm(FACES_PAINTED); await warm([...Object.values(GOT), ...SCENE_ART.slice(3)]); for (const w of ['blue', 'yard', 'dust', 'sun']) await loadWorlds([w]); if (save.career) preloadClips(SCENES[CHAPTERS[save.career.chapter]?.next ?? 'end'].panels); })();
 }
 void boot();

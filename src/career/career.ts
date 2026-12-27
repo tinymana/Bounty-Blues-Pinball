@@ -1,5 +1,6 @@
 import { BASE_MODS, Mods, Result } from '../missions/GameSession';
 import { BOUNTIES, bounty, generate, mulberry } from '../data/bounties';
+import { EXTRAS } from '../data/cast';
 import { CREW, crewOf } from '../data/crew';
 import { CHAPTERS } from '../data/story';
 import { RIVALS } from '../data/rivals';
@@ -37,16 +38,18 @@ export const openTables = (c: Career) => TABLES.filter(t => t.id === 'neon' || (
 export function refill(c: Career) {
   const r = mulberry(c.seed + c.week * 977), open = new Set(openTables(c).map(t => t.id));
   c.contracts = c.contracts.filter(k => k.due >= c.week);
+  /** a contract's portrait comes from its seed, so nudge the seed until nobody on the board has that face */
+  const fresh = () => { let q = Math.floor(r() * 1e9); const used = new Set(c.contracts.flatMap(k => k.seed === undefined ? [] : [k.seed % EXTRAS])); while (used.size < EXTRAS && used.has(q % EXTRAS)) q++; return q; };
   const has = (id: string) => c.contracts.some(k => k.id === id);
   for (const id of CHAPTERS[c.chapter]?.need ?? []) if (!c.caught[id] && !has(id) && c.rep >= CHAPTERS[c.chapter].rep) c.contracts.push({ key: id, id, due: c.week + 99, returned: !!c.escaped[id] });
   const pool = BOUNTIES.filter(b => !b.featured && !c.caught[b.id] && !has(b.id) && (b.chapter ?? 1) <= c.chapter && open.has(b.table) && !CHAPTERS[c.chapter]?.need.includes(b.id) && !['cadenza', 'cipher'].includes(b.id));
   pool.sort(() => r() - 0.5); const hand = c.contracts.filter(k => k.id && !CHAPTERS[c.chapter]?.need.includes(k.id)).length;
   for (const b of pool.slice(0, Math.max(0, 3 - hand))) c.contracts.push({ key: b.id, id: b.id, due: c.week + b.weeks + 1, returned: !!c.escaped[b.id] });
   let g = c.contracts.filter(k => k.seed !== undefined && !k.rival).length;
-  while (g < 3) { const seed = Math.floor(r() * 1e9), ts = [...open], tier = Math.max(1, Math.min(5, c.chapter - 1 + Math.floor(r() * 2.4))); c.contracts.push({ key: 'g' + seed, seed, tier, table: ts[Math.floor(r() * ts.length)], due: c.week + 2 + Math.floor(r() * 3) }); g++; }
+  while (g < 3) { const seed = fresh(), ts = [...open], tier = Math.max(1, Math.min(5, c.chapter - 1 + Math.floor(r() * 2.4))); c.contracts.push({ key: 'g' + seed, seed, tier, table: ts[Math.floor(r() * ts.length)], due: c.week + 2 + Math.floor(r() * 3) }); g++; }
   // the safety net: one simple local job that costs nothing to take, always
-  if (!c.contracts.some(k => isSafe(c, k))) { const seed = Math.floor(r() * 1e9); c.contracts.push({ key: 's' + seed, seed, tier: 1, table: c.planet, due: c.week + 3 }); }
-  for (const v of RIVALS) if (c.rivals[v.id].rel <= -3 && !c.contracts.some(k => k.rival === v.id)) { const seed = Math.floor(r() * 1e9), ts = [...open]; c.contracts.push({ key: 'r' + v.id, seed, tier: Math.min(4, c.chapter + 1), table: ts[Math.floor(r() * ts.length)], due: c.week + 6, rival: v.id }); }
+  if (!c.contracts.some(k => isSafe(c, k))) { const seed = fresh(); c.contracts.push({ key: 's' + seed, seed, tier: 1, table: c.planet, due: c.week + 3 }); }
+  for (const v of RIVALS) if (c.rivals[v.id].rel <= -3 && !c.contracts.some(k => k.rival === v.id)) { const seed = fresh(), ts = [...open]; c.contracts.push({ key: 'r' + v.id, seed, tier: Math.min(4, c.chapter + 1), table: ts[Math.floor(r() * ts.length)], due: c.week + 6, rival: v.id }); }
 }
 export const isSafe = (c: Career, k: Contract) => k.seed !== undefined && k.tier === 1 && k.table === c.planet && !k.rival;
 
