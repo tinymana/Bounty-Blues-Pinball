@@ -11,7 +11,7 @@ import { View, buildView, flipperModel } from './views';
 export type CamMode = 'cabinet' | 'overhead' | 'follow';
 export const CAMS: CamMode[] = ['cabinet', 'overhead', 'follow'];
 const SLABS = 6;
-const LAMP: Record<number, [number, number, number]> = { 1: [1, 0.34, 0.12], 2: [1, 0.85, 0.2], 3: [0.36, 0.95, 0.85] };
+const LAMP: Record<number, [number, number, number]> = { 1: [1, 0.3, 0.06], 2: [1, 0.85, 0.2], 3: [0.36, 0.95, 0.85] };
 
 export interface Skin { ball: string; flipper: string; trim: string }
 
@@ -110,7 +110,7 @@ export class Renderer {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('k', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('c', new THREE.BufferAttribute(new Float32Array(pos.length / 3 * 4), 4));
     const st = new Float32Array(pos.length / 3 * 2); for (let q = 0; q < st.length / 2; q++) { const j = q % 12; if (j < 6) { const c = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]][j]; st[q * 2] = c[0]; st[q * 2 + 1] = c[1]; } } g.setAttribute('q', new THREE.BufferAttribute(st, 2));
-    this.lampGeo = g; this.lampMesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec2 k,q; attribute vec4 c; varying vec2 vk,vq; varying vec4 vc; void main(){ vk=k; vq=q; vc=c; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vk,vq; varying vec4 vc; void main(){ if(vk.x>1.5){ float d=max(0.,1.-length(vq)); gl_FragColor=vec4(vc.rgb,d*d*.75*vc.a); } else gl_FragColor=vec4(mix(vc.rgb,vec3(1.,.97,.85),.45),vc.a); }' })); this.lampMesh.frustumCulled = false; this.lampMesh.renderOrder = 2; this.scene.add(this.lampMesh);
+    this.lampGeo = g; this.lampMesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec2 k,q; attribute vec4 c; varying vec2 vk,vq; varying vec4 vc; void main(){ vk=k; vq=q; vc=c; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vk,vq; varying vec4 vc; void main(){ if(vk.x>1.5){ float d=max(0.,1.-length(vq)); gl_FragColor=vec4(vc.rgb,min(1.,d*1.5*d)*vc.a); } else gl_FragColor=vec4(mix(vc.rgb,vec3(1.,.95,.7),smoothstep(.55,1.,vk.y)*.75),min(1.,vc.a*1.35)); }' })); this.lampMesh.frustumCulled = false; this.lampMesh.renderOrder = 2; this.scene.add(this.lampMesh);
   }
   private lampFor(id: string) { const L = this.s!.lit; if (L.has(id)) return L.get(id)!; return 0; }
 
@@ -207,7 +207,7 @@ export class Renderer {
     // lamps
     if (this.lampGeo) {
       const c = this.lampGeo.getAttribute('c') as THREE.BufferAttribute, A = c.array as Float32Array;
-      for (const L of this.lampOf) { const st = this.lampFor(L.id), on = st && !s.trans.active ? 0.62 + 0.38 * Math.sin(this.time * (st === 1 ? 9 : 6) - L.from) : 0, k = LAMP[st] ?? LAMP[1]; for (let q = L.from; q < L.from + L.n; q++) { A[q * 4] = k[0]; A[q * 4 + 1] = k[1]; A[q * 4 + 2] = k[2]; A[q * 4 + 3] = on; } }
+      for (const L of this.lampOf) { const st = this.lampFor(L.id), on = st && !s.trans.active ? 0.76 + 0.24 * Math.sin(this.time * (st === 1 ? 9 : 6) - L.from) : 0, k = LAMP[st] ?? LAMP[1]; for (let q = L.from; q < L.from + L.n; q++) { A[q * 4] = k[0]; A[q * 4 + 1] = k[1]; A[q * 4 + 2] = k[2]; A[q * 4 + 3] = on; } }
       c.needsUpdate = true;
     }
     // general illumination

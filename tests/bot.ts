@@ -63,7 +63,7 @@ export function shotMap(envs: Record<string, EnvDef>, id: string): Record<string
 
 /** A patient player: traps the ball, then aims at whatever is lit. Misses like a person does. */
 export class AimBot {
-  mode: 'play' | 'trap' | 'aim' = 'play'; side: -1 | 1 = -1; layer = 0; clock = 0; delay = 0; up = [0, 0];
+  mode: 'play' | 'trap' | 'aim' = 'play'; side: -1 | 1 = -1; layer = 0; clock = 0; quiet = 0; delay = 0; up = [0, 0];
   constructor(public t: PlayfieldManager, public envs: Record<string, EnvDef>, public want: () => string[], public r = Math.random, public wobble = 0.012) {}
   tick() {
     const t = this.t, dt = 1 / 240; this.clock += dt;
@@ -74,8 +74,10 @@ export class AimBot {
     if (this.mode === 'trap') {
       const f = t.world.flippers.find(f => f.layer === this.layer && f.side === this.side); if (!f) { this.mode = 'play'; return; }
       const b = live.find(b => b.layer === this.layer && (b.x - f.x) * -this.side > -1.6 && Math.hypot(b.x - f.x, b.y - f.y) < 4.6);
-      if (!b || this.clock > 3.2) { t.flip(this.side, false); this.mode = 'play'; return; }
-      if (b.still > 0.35 && live.length < 3) {
+      if (!b || this.clock > 5) { t.flip(this.side, false); this.mode = 'play'; return; }
+      this.quiet = Math.hypot(b.vx, b.vy) < 5 ? this.quiet + dt : 0;
+      if (this.quiet > 0.3 && live.length < 3) {
+        this.quiet = 0;
         const m = shotMap(this.envs, t.env.id), all = this.want().flatMap(id => m[id] ?? []).filter(a => a.layer === this.layer), opts = all.filter(a => a.side === this.side);
         t.flip(this.side, false); this.mode = 'aim'; this.clock = 0;
         if (opts.length) { const a = opts[Math.floor(this.r() * Math.min(opts.length, 12))]; this.delay = a.delay + (this.r() - 0.5) * 2 * this.wobble; }

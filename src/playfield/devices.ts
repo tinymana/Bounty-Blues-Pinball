@@ -87,7 +87,7 @@ export class Device {
             layer: L, e: 0.22, sound: 'none',
             hit: (ball, imp) => {
               if (this.down[i] || imp < 5) return;
-              this.down[i] = true; this.flash = 1; host.coil('drop', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+              this.down[i] = true; this.sync(); this.flash = 1; host.coil('drop', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
               host.shot(spec.id, ball, this);
               if (this.down.every(Boolean)) { host.shot(spec.id + ':all', ball, this); if (!spec.hold) this.reset = 1.4; }
             },

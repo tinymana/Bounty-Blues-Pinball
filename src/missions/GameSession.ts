@@ -60,7 +60,7 @@ export class GameSession {
       tilt: l => { emit('tilt', l); if (l >= 1) emit('say', { text: 'TILT', big: true, voice: 'Tilt.' }); },
     };
     this.trans.on = {
-      end: e => { this.env.reset(); this.boss.clear(); this.mission?.arrived(); emit('stageEnd', e); this.relight(); },
+      end: e => { this.env.reset(); this.boss.clear(); this.mission?.arrived(); if (!this.mission) { this.freePrep(); this.save = Math.max(this.save, 8); this.saveUsed = false; } emit('stageEnd', e); this.relight(); },
       swap: () => { this.env.reset(); },
       start: () => { this.ramps.clear(); },
     };
@@ -71,7 +71,7 @@ export class GameSession {
       this.routes = new ChaseRouteManager(bounty);
       this.mission = new MissionStateMachine(this, bounty);
       this.pf.shipLook = bounty.stages[bounty.start].ship ?? 'pirate'; this.pf.load(bounty.stages[bounty.start].env); this.env.reset(); this.mission.enter(bounty.start, true);
-    } else { this.pf.load(startEnv); this.env.reset(); }
+    } else { this.pf.load(startEnv); this.env.reset(); this.freePrep(); }
     this.relight();
   }
 
@@ -120,6 +120,7 @@ export class GameSession {
     }
     this.mission?.shot(id, b, isLit);
     if (this.rival && !this.rival.done && !minor && !all) this.rivalShot(id, b);
+    if (!this.mission && this.tour.length && b && id === this.pf.env.exit && !this.trans.active) { this.addScore(50000, x, y, 'NEW AREA'); this.travel(this.tour[(this.tour.indexOf(this.pf.env.id) + 1) % this.tour.length], b); }
     this.relight();
   }
 
@@ -230,7 +231,9 @@ export class GameSession {
   }
 
   /** Free play: leave for another environment without a hunt running. */
-  travel(id: string) { const b = this.pf.world.balls.find(b => !b.fake && b.x < 9.4) ?? null; if (this.trans.begin(id, b)) { this.emit('stage', { from: this.trans.from, to: this.trans.to, title: this.trans.to.name, text: this.trans.to.tag, kind: 'normal' }); } }
+  tour: string[] = [];
+  freePrep() { for (const d of this.pf.devices) if ((d.spec.t === 'scoop' && d.spec.closed) || d.spec.t === 'door') d.setOpen(true); this.relight(); }
+  travel(id: string, via?: Ball) { const b = via ?? this.pf.world.balls.find(b => !b.fake && b.x < 9.4) ?? null; if (this.trans.begin(id, b)) { this.emit('stage', { from: this.trans.from, to: this.trans.to, title: this.trans.to.name, text: this.trans.to.tag, kind: 'normal' }); } }
 
   tick() {
     if (this.over || this.paused) return;

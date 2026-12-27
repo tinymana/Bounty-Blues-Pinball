@@ -42,7 +42,7 @@ export class AudioEngine {
   music(name: string) { if (this.name === name) return; this.name = name; this.sec = SECTIONS[name] ?? null; this.step = 0; if (this.ctx) this.nextT = Math.max(this.nextT, this.ctx.currentTime + 0.05); }
   private note(k: string, midi: number, t: number, g: number, dur = 9, wet = 0) {
     const L = this.inst[k]; if (!L) return; let o = L[0]; for (const q of L) if (Math.abs(q.root - midi) < Math.abs(o.root - midi)) o = q;
-    const x = this.ctx!, s = x.createBufferSource(); s.buffer = o.b; s.playbackRate.value = 2 ** ((midi - o.root) / 12); const v = x.createGain(); v.gain.setValueAtTime(g, t); if (dur < 5) { v.gain.setValueAtTime(g, t + Math.max(0.02, dur - 0.05)); v.gain.linearRampToValueAtTime(0, t + dur + 0.06); s.stop(t + dur + 0.1); } s.connect(v); v.connect(this.bus.music); if (wet) { const w = x.createGain(); w.gain.value = wet; v.connect(w).connect(this.room); } s.start(t);
+    const x = this.ctx!, s = x.createBufferSource(); s.buffer = o.b; s.playbackRate.value = 2 ** ((midi - o.root) / 12); const v = x.createGain(); v.gain.setValueAtTime(g, t); if (dur < 5) { v.gain.setValueAtTime(g, t + Math.max(0.02, dur - 0.05)); v.gain.linearRampToValueAtTime(0, t + dur + 0.06); } s.connect(v); v.connect(this.bus.music); if (wet) { const w = x.createGain(); w.gain.value = wet; v.connect(w).connect(this.room); } s.start(t); if (dur < 5) s.stop(t + dur + 0.1);
   }
   private drum(k: string, t: number, g: number, r = 1) { const b = this.B[k]; if (!b) return; const x = this.ctx!, s = x.createBufferSource(); s.buffer = b; s.playbackRate.value = r; const v = x.createGain(); v.gain.value = g; s.connect(v).connect(this.bus.music); s.start(t); }
 

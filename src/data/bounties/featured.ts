@@ -48,9 +48,9 @@ export const mercury = B({
   lines: ['Bless you for trying. Try faster.', ['Was that you, back there?', 'Peace be with you. Also: exhaust.', 'I have time for a sandwich.'], ['Ooh! Nice line!', 'She drafted me!'], 'Go in peace. Slowly.', 'You know what? Fair. That was a beautiful corner.'],
   start: 'ring', x: { featured: true, chapter: 3 },
   stages: {
-    ring: st('freeway', 'Ringway 9', 2, [alt('leftRamp', 'rightRamp', 4, 'Alternate the ramps', 75, { say: 'He is weaving. Weave with him.' }), hit('johnny', 2, 'Trade paint with him', { time: 45, start: act({ speed: ['van', 1.6] }) })], 'Take the spaceport exit', { next: 'desert', short: 'space', quote: 'Oh good. Company.' }),
-    desert: st('train', 'Beat the Train', 2, [alt('leftRamp', 'rightRamp', 4, 'Alternate the canyon ramps', 80), hit('engine', 2, 'Clip the locomotive', { time: 50 })], 'Jump the caboose', { next: 'tunnels' }),
-    tunnels: st('reef', 'Hydroplane', 2, [alt('leftRamp', 'rightRamp', 4, 'Alternate the glass tunnels', 80)], 'Follow him through the hatch', { next: 'space' }),
+    ring: st('freeway', 'Ringway 9', 2, [alt('leftRamp', 'rightRamp', 3, 'Alternate the ramps', 90, { say: 'He is weaving. Weave with him.' }), hit('johnny', 2, 'Trade paint with him', { time: 45, start: act({ speed: ['van', 1.6] }) })], 'Take the spaceport exit', { next: 'desert', short: 'space', quote: 'Oh good. Company.' }),
+    desert: st('train', 'Beat the Train', 2, [alt('leftRamp', 'rightRamp', 3, 'Alternate the canyon ramps', 90), hit('engine', 2, 'Clip the locomotive', { time: 50 })], 'Jump the caboose', { next: 'tunnels' }),
+    tunnels: st('reef', 'Hydroplane', 2, [alt('leftRamp', 'rightRamp', 3, 'Alternate the glass tunnels', 90)], 'Follow him through the hatch', { next: 'space' }),
     space: st('orbit', 'Terminal Velocity', 3, [alt('leftOrbit', 'rightOrbit', 3, 'Swing around both rings', 80), hp({ engineL: 3, engineR: 3 }, 'Take both engines', ['dash'], 6, { start: act({ speed: ['ship', 1.5] }) })], 'Match speed and dock', { ship: 'racer', next: 'board' }),
     board: st('boarding', 'Pit Stop', 4, [alt('liftL', 'liftR', 3, 'Alternate the gangways', 90), hit('vault', 3, 'Open the cockpit')], 'Take the keys'),
   },

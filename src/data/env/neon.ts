@@ -129,7 +129,7 @@ export const spaceport: EnvDef = {
 
 /** STAGE: open space. Asteroids are bumpers, a broken satellite ring makes the lanes, the ship flies on its own. */
 export const orbit: EnvDef = {
-  id: 'orbit', name: 'High Orbit', table: 'space', tag: 'Open space above the city',
+  id: 'orbit', name: 'High Orbit', table: 'space', tag: 'Open space, engines hot',
   pal: { floor: '#050818', floor2: '#141c56', accent: '#ff5a2a', glow: '#ffe27a', line: '#5fd6c9' },
   art: { key: 'orbit', focus: [0.6, 0.35, 1.0] }, entry: { x: 0, y: 23, vx: 6, vy: 0 }, gravity: [0, -31],
   labels: { leftOrbit: 'Port ring', rightOrbit: 'Starboard ring', engineL: 'Port engine', engineR: 'Starboard engine', shield: 'Shield plate', rock: 'Asteroids', slingshot: 'Moon slingshot', airlock: 'Open airlock', beacon: 'Nav beacons' },
