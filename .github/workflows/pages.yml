@@ -1,10 +1,8 @@
 name: Deploy to GitHub Pages
 on:
   push: { branches: [main] }
-  # if Pages is still set to "Deploy from a branch", GitHub publishes the raw source on every push; run again after it so the real build wins
-  workflow_run: { workflows: ["pages build and deployment"], types: [completed] }
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { actions: read, contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   build:
@@ -18,5 +16,14 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
+      # When Pages is set to "Deploy from a branch", GitHub also publishes the raw source on every push. Let that finish first so this build is the one that stays up.
+      - name: Let the branch publish finish first
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sleep 15
+          for i in $(seq 30); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?event=dynamic&head_sha=$GITHUB_SHA" --jq '[.workflow_runs[] | select(.status != "completed")] | length' || echo 0)
+            [ "$n" = "0" ] && break; echo "waiting for $n"; sleep 8
+          done
       - id: deploy
         uses: actions/deploy-pages@v4
