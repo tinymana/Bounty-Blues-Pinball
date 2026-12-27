@@ -28,7 +28,7 @@ export const johnny: Bounty = {
       env: 'streets', title: 'City Streets', phase: 2, quote: 'Taxi! And step on it!',
       steps: [
         { need: ['roadblock'], n: 3, text: 'Smash the roadblock', say: 'He has put up a roadblock. Go through it.' },
-        { need: ['johnny'], n: 2, text: "Ram Johnny's getaway car", say: 'There he is. Hit the getaway car.', time: 45 },
+        { need: ['johnny'], n: 2, text: "Ram Johnny's getaway van", say: 'There he is. Hit the getaway van.', time: 45 },
       ],
       exitText: 'Take the on-ramp', next: 'freeway', secret: 'tunnel', secretHint: 'There is a subway entrance behind the towers. Listen to the traffic scanner.', secretNeed: { shot: 'spinner', n: 95 },
     },

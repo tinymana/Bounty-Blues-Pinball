@@ -19,6 +19,7 @@ class Brush {
   poly(p: P[], fill?: string, stroke?: string, w = 6, close = true) { const g = this.g; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(this.X(x), this.Y(y)) : g.moveTo(this.X(x), this.Y(y)))); if (close) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke(); } }
   circ(x: number, y: number, r: number, fill?: string, stroke?: string, w = 6) { const g = this.g; g.beginPath(); g.arc(this.X(x), this.Y(y), r * PX, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } }
   text(s: string, x: number, y: number, size: number, fill: string, rot = 0, stroke = '#05060f', font = '"Barlow Condensed"', wt = 800) { const g = this.g; g.save(); g.translate(this.X(x), this.Y(y)); g.rotate(-rot); g.font = `italic ${wt} ${size * PX}px ${font}, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (stroke) { g.lineWidth = size * PX * 0.24; g.strokeStyle = stroke; g.lineJoin = 'round'; g.strokeText(s, 0, 0); } g.fillStyle = fill; g.fillText(s, 0, 0); g.restore(); }
+  glow(x: number, y: number, r: number, c: string, a: number) { const g = this.g, X = this.X(x), Y = this.Y(y), q = g.createRadialGradient(X, Y, 0, X, Y, r * PX); q.addColorStop(0, c); q.addColorStop(1, c + '00'); g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.fillStyle = q; g.fillRect(X - r * PX, Y - r * PX, r * 2 * PX, r * 2 * PX); g.restore(); }
   shade(a = 0.35) { const g = this.g; g.save(); g.globalAlpha = a; g.fillStyle = g.createPattern(halftone(), 'repeat')!; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); }
   grain() { const g = this.g; g.save(); g.globalCompositeOperation = 'overlay'; g.fillStyle = g.createPattern(grainTile(), 'repeat')!; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); }
 }
@@ -77,42 +78,47 @@ const THEME_OF: Record<string, string> = { colony: 'dust', mine: 'dust', train: 
 export function paintUpper(e: EnvDef, imgs: Imgs): HTMLCanvasElement {
   const c = mk((X1 - X0) * PX, Math.round((TOP - SPLIT) * PX)), g = c.getContext('2d')!, b = new Brush(g, TOP), W = c.width, H = c.height, r = rnd(e.id.length * 31 + e.id.charCodeAt(0));
   const gr = g.createLinearGradient(0, 0, W * 0.4, H); gr.addColorStop(0, e.pal.floor2); gr.addColorStop(1, e.pal.floor); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  artCrop(b, imgs[e.art.key], e, H, 0.3);
-  (themes[THEME_OF[e.id] ?? e.id] ?? themes.club)(b, e, r);
-  b.shade(0.16);
+  const painting = imgs['pf-' + e.id];
+  if (painting?.naturalWidth) { // a real painting is lifted a touch so it survives a phone in daylight
+    g.drawImage(painting, 0, 0, W, H); g.save(); g.globalCompositeOperation = 'color-dodge'; g.globalAlpha = 0.24; g.fillStyle = '#8a8296'; g.fillRect(0, 0, W, H); g.restore();
+  } else { artCrop(b, imgs[e.art.key], e, H, 0.6); (themes[THEME_OF[e.id] ?? e.id] ?? themes.club)(b, e, r); b.shade(0.16); }
   // contact shadows and inlay under each mechanism
-  const placed: [number, number, number][] = [];
   const cast = (d: Spec) => {
     g.fillStyle = 'rgba(3,4,14,.55)';
     if (d.t === 'block') b.poly(d.pts.map(([x, y]) => [x + 0.35, y - 0.35] as P), 'rgba(3,4,14,.6)');
-    if (d.t === 'bumper') { b.circ(d.x + 0.2, d.y - 0.25, (d.r ?? 1.15) + 0.35, 'rgba(3,4,14,.6)'); b.circ(d.x, d.y, (d.r ?? 1.15) + 0.4, undefined, e.pal.glow, 7); }
+    if (d.t === 'bumper') { b.glow(d.x, d.y, 3.4, e.pal.glow, 0.42); b.circ(d.x + 0.2, d.y - 0.25, (d.r ?? 1.15) + 0.35, 'rgba(3,4,14,.6)'); b.circ(d.x, d.y, (d.r ?? 1.15) + 0.4, undefined, e.pal.glow, 7); }
     if (d.t === 'scoop' && !(d.layer)) { b.circ(d.x, d.y, 1.0, '#02030a', e.pal.accent, 9); b.circ(d.x, d.y, 1.25, undefined, '#05060f', 5); }
     if (d.t === 'drops') b.poly([d.a, d.b], undefined, '#02030a', 22, false);
     if (d.t === 'ramp') { const p = d.path; for (let i = 1; i < p.length; i++) b.poly([[p[i - 1][0] + p[i - 1][2] * 0.25, p[i - 1][1] - p[i - 1][2] * 0.3], [p[i][0] + p[i][2] * 0.25, p[i][1] - p[i][2] * 0.3]], undefined, 'rgba(3,4,14,.28)', 60, false); }
   };
   e.devices.forEach(cast);
   b.poly([[-7.55, 14], [-7.35, 20]], undefined, e.pal.accent, 8, false); b.poly([[7.55, 14], [7.35, 20]], undefined, e.pal.accent, 8, false);
-  for (const d of e.devices) if (d.lamp && !(d.layer)) {
-    const [x, y, a] = d.lamp; b.poly(arrowPts(x, y, a, 1.16), '#05060f'); b.poly(arrowPts(x, y, a), '#5b4a2c', '#fce9bf', 4);
-    const label = e.labels[d.id] ?? (d.t === 'mover' ? e.labels[d.parts[0].tag] : undefined);
-    if (label && d.id !== e.secret) {
-      const q = (a * Math.PI) / 180, w = label.length * 0.27; let lx = x - Math.cos(q) * 1.25, ly = Math.max(15.6, y - Math.sin(q) * 1.3);
-      lx = Math.max(-7.9 + w / 2, Math.min(7.9 - w / 2, lx)); if (Math.abs(x) > 8) ly = 16.4;
-      for (let k = 0; k < 4; k++) if (placed.some(p => Math.abs(p[1] - ly) < 0.68 && Math.abs(p[0] - lx) < (p[2] + w) / 2)) ly -= 0.72;
-      placed.push([lx, ly, w]); b.text(label.toUpperCase(), lx, ly, 0.6, '#fff1cf', 0);
-    }
-  }
+  for (const d of e.devices) if (d.lamp && !(d.layer)) { const [x, y, q] = d.lamp; b.poly(arrowPts(x, y, q, 1.12), 'rgba(5,6,15,.72)'); b.poly(arrowPts(x, y, q, 0.96), 'rgba(120,96,58,.34)', 'rgba(252,233,191,.62)', 3); }
   stripe(b); cabinet(b, true);
   b.grain();
   return c;
 }
 
+export interface Label { id: string; text: string; x: number; y: number; w: number; z: number }
+/** where each shot's name sits; shown only while that shot is lit */
+export function labelsFor(e: EnvDef): Label[] {
+  const out: Label[] = [];
+  for (const d of e.devices) if (d.lamp) {
+    const [x, y, a] = d.lamp, text = e.labels[d.id] ?? (d.t === 'mover' ? e.labels[d.parts[0].tag] : undefined); if (!text || d.id === e.secret) continue;
+    const q = (a * Math.PI) / 180, w = text.length * 0.36 + 0.5; let lx = x - Math.cos(q) * 1.4, ly = Math.max(d.layer ? 0 : 15.7, y - Math.sin(q) * 1.5);
+    lx = Math.max(-6.9 + w / 2, Math.min(6.9 - w / 2, lx)); if (Math.abs(x) > 8) ly = 16.6;
+    const y0 = ly, hit = (v: number) => v < 15.55 || out.some(p => Math.abs(p.y - v) < 0.85 && Math.abs(p.x - lx) < (p.w + w) / 2); ly = [0, -0.86, 0.86, 1.72, 2.58].map(o => y0 + o).find(v => !hit(v)) ?? y0;
+    out.push({ id: d.id, text, x: lx, y: ly, w, z: d.layer ?? 0 });
+  }
+  return out;
+}
+
 /** printed racing stripe that hides the joint between the moving floor and the fixed one */
-function stripe(b: Brush) { b.poly([[-9.7, 14.95], [9.6, 14.95], [9.6, 13], [-9.7, 13]], '#05060f'); b.poly([[-9.7, 14.8], [9.6, 14.8], [9.6, 14.42], [-9.7, 14.42]], '#ffd23f'); b.poly([[-9.7, 14.36], [9.6, 14.36], [9.6, 14.02], [-9.7, 14.02]], '#e6421c'); b.poly([[-9.7, 13.98], [9.6, 13.98], [9.6, 13.86], [-9.7, 13.86]], '#fbe8c0'); }
+function stripe(b: Brush) { b.poly([[-9.7, 14.9], [9.6, 14.9], [9.6, 14.1], [-9.7, 14.1]], '#05060f'); b.poly([[-9.7, 14.78], [9.6, 14.78], [9.6, 14.6], [-9.7, 14.6]], '#d8a02a'); b.poly([[-9.7, 14.52], [9.6, 14.52], [9.6, 14.24], [-9.7, 14.24]], '#c23a1c'); }
 /** black out everything beyond the arch */
 function cabinet(b: Brush, top: boolean) {
   if (!top) return; const g = b.g;
-  g.save(); g.beginPath(); g.rect(0, 0, g.canvas.width, b.Y(ARCH.y)); g.moveTo(b.X(ARCH.x + ARCH.r + 0.05), b.Y(ARCH.y)); g.arc(b.X(ARCH.x), b.Y(ARCH.y), (ARCH.r + 0.05) * PX, 0, Math.PI, true); g.closePath(); g.fillStyle = '#070920'; g.fill('evenodd'); g.restore();
+  g.save(); g.beginPath(); g.rect(0, 0, g.canvas.width, b.Y(ARCH.y)); g.moveTo(b.X(ARCH.x + ARCH.r + 0.05), b.Y(ARCH.y)); g.arc(b.X(ARCH.x), b.Y(ARCH.y), (ARCH.r + 0.05) * PX, 0, Math.PI, true); g.closePath(); g.fillStyle = 'rgba(7,9,32,.8)'; g.fill('evenodd'); g.restore();
 }
 
 /** The lower third is the same on every table: Nova, the slings, the flippers. */
@@ -126,8 +132,7 @@ export function paintLower(imgs: Imgs): HTMLCanvasElement {
     const gr = g.createLinearGradient(0, 6.5 * PX, 0, 13 * PX); gr.addColorStop(0, 'rgba(16,20,60,0)'); gr.addColorStop(1, 'rgba(16,20,60,1)'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = 'rgba(12,14,46,.2)'; g.fillRect(0, 0, c.width, c.height);
   }
-  b.poly([[-9.6, 4.1], [-1.9, 0], [1.9, 0], [9.6, 4.1], [9.6, -1], [-9.6, -1]], '#e6421c', '#05060f', 8);
-  for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, y = -1 + Math.floor(i / 2) * 0.9; b.poly([[s * 9.6, y], [s * 9.6, y + 0.4], [s * (7.2 - i * 0.2), y + 0.2]], '#fce9bf'); }
+  b.poly([[-9.6, 4.1], [-1.9, 0], [1.9, 0], [9.6, 4.1], [9.6, -1], [-9.6, -1]], '#10143c', '#05060f', 8);
   b.poly([[-1.8, 0.4], [1.8, 0.4], [0.9, -1], [-0.9, -1]], '#02030a');
   for (const s of [-1, 1]) { b.poly([[s * 8.05, 13], [s * 8.05, 9.2], [s * 4.3, 7]], undefined, '#ffd23f', 10, false); b.poly(arrowPts(s * 7.25, 12.2, -90, 0.6), '#ffc247', '#05060f', 5); b.poly(arrowPts(s * 8.8, 11.8, -90, 0.6), '#e0281c', '#05060f', 5); b.text(s < 0 ? 'KICKBACK' : 'LAST CALL', s * 8.8, 6.7, 0.5, '#fce9bf', (Math.PI / 2) * -s); }
   stripe(b);

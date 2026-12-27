@@ -34,7 +34,7 @@ export const streets: EnvDef = {
   id: 'streets', name: 'Lowlight Avenue', table: 'neon', tag: 'Street level, Neon District',
   pal: { floor: '#10143c', floor2: '#23307a', accent: '#ff3d6e', glow: '#39d8ff', line: '#ffd23f' },
   art: { key: 'freeway', focus: [0.12, 0.7, 1.5] }, entry: { x: 0.2, y: 22, vx: -4, vy: -6 },
-  labels: { leftOrbit: 'Back alley', rightOrbit: 'Canal road', rightRamp: 'On-ramp', roadblock: 'Roadblock', patrol: 'Patrol car', johnny: 'Getaway car', kiosk: 'News kiosk', subway: 'Subway entrance', hydrant: 'Fire hydrants', spinner: 'Traffic scanner' },
+  labels: { leftOrbit: 'Back alley', rightOrbit: 'Canal road', rightRamp: 'On-ramp', roadblock: 'Roadblock', patrol: 'Patrol car', johnny: 'Getaway van', kiosk: 'News kiosk', subway: 'Subway entrance', hydrant: 'Fire hydrants', spinner: 'Traffic scanner' },
   shots: ['leftOrbit', 'rightOrbit', 'rightRamp', 'roadblock', 'patrol', 'johnny', 'subway', 'hydrant', 'spinner'],
   exit: 'rightRamp', secret: 'subway', skill: 'hydrant', music: 'pursuit',
   devices: [

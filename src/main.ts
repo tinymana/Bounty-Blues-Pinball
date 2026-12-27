@@ -1,3 +1,4 @@
+import { PAINTED } from './data/art';
 import '@fontsource/bowlby-one/latin-400.css'; import '@fontsource/bangers/latin-400.css';
 import '@fontsource/barlow-condensed/latin-500.css'; import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css'; import '@fontsource/barlow-condensed/latin-800.css'; import '@fontsource/barlow-condensed/latin-800-italic.css';
 import './ui/style.css';
@@ -138,7 +139,7 @@ function devPanel() {
 // ---------- boot ----------
 async function boot() {
   const g = $('.grain'); g.style.backgroundImage = `url(${grainTile().toDataURL()})`; const p = el('<div style="position:fixed;top:0;padding-top:env(safe-area-inset-top,0px)"></div>'); document.body.append(p); document.documentElement.style.setProperty('--satpx', String(p.offsetHeight)); p.remove();
-  const names = ['title', 'skyline', 'skyline-s', 'club', 'freeway', 'orbit', 'boarding', 'club-s', 'freeway-s', 'orbit-s', 'boarding-s', 'logo', 'ball', 'stage', 'nova-cool', 'nova-happy', 'nova-fierce', 'nova-worried', 'title-p']; let n = 0; const bar = $('#ldb');
+  const names = ['title', 'skyline', 'skyline-s', 'club', 'freeway', 'orbit', 'boarding', 'club-s', 'freeway-s', 'orbit-s', 'boarding-s', 'logo', 'ball', 'stage', 'nova-cool', 'nova-happy', 'nova-fierce', 'nova-worried', 'title-p', ...PAINTED]; let n = 0; const bar = $('#ldb');
   await Promise.all([...names.map(k => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => { n++; if (bar) bar.style.width = (n / names.length) * 100 + '%'; r(); }; i.src = art(k); imgs[k] = i; })), ...['italic 800 40px "Barlow Condensed"', '700 20px "Barlow Condensed"', '40px "Bowlby One"', '40px "Bangers"'].map(f => document.fonts.load(f).catch(() => []))]);
   try { game = new Game($<HTMLCanvasElement>('#gl'), imgs); } catch (e) { $('#ld').innerHTML = '<p style="padding:24px;font-size:20px">This browser could not start 3D graphics. Try turning off battery saver, or open the game in another browser.</p>'; throw e; }
   game.settings = save.settings; game.onPause = () => void pauseMenu(); applySettings(); $('#ld')?.remove(); title(); Object.assign(window, { __bb: { game, save, act, audio } });

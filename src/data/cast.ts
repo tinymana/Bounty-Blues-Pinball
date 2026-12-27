@@ -1,7 +1,7 @@
 import type { Face } from '../art/portrait';
 
 export const FACES: Record<string, Face> = {
-  johnny: { skin: '#e2a878', hair: 'pomp', hc: '#ff8a1f', eyes: 'tint', iris: '#ffd23f', mouth: 'grin', coat: '#7a2f8f', trim: '#ffd23f', acc: ['phones', 'mic'], bg: '#1b2366', bg2: '#ff3d6e', motif: 'record' },
+  johnny: { img: 'face-johnny', skin: '#e2a878', hair: 'pomp', hc: '#ff8a1f', eyes: 'tint', iris: '#ffd23f', mouth: 'grin', coat: '#7a2f8f', trim: '#ffd23f', acc: ['phones', 'mic'], bg: '#1b2366', bg2: '#ff3d6e', motif: 'record' },
   ruby: { skin: '#d99a78', hair: 'sweep', hc: '#b3121f', eyes: 'normal', iris: '#3fb8a0', mouth: 'lips', coat: '#a0142c', trim: '#ffd23f', collar: 'fur', acc: ['earring'], bg: '#0f3f45', bg2: '#ffd23f', motif: 'dice' },
   undertaker: { skin: '#b9b4a4', hair: 'long', hc: '#e8e2d0', eyes: 'glow', iris: '#9be564', mouth: 'frown', hat: 'tophat', hatc: '#1a1c2c', coat: '#1a1c2c', trim: '#7a1f2b', collar: 'suit', jaw: 8, wide: -3, bg: '#23303a', bg2: '#4f6f5f', motif: 'moon' },
   midnight: { skin: '#8a5a48', hair: 'afro', hc: '#c9cfda', eyes: 'round', iris: '#7de0ff', mouth: 'smirk', coat: '#3a2a7a', collar: 'lab', beard: 'goatee', bg: '#1a1440', bg2: '#5a4ac8', motif: 'stars' },

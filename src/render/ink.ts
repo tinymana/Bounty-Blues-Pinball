@@ -110,19 +110,19 @@ export function inkMaterial(): THREE.ShaderMaterial {
         gl_FragColor=vec4(c,1.); }`,
   });
 }
-let outline: THREE.ShaderMaterial | null = null;
-export function outlineMaterial(): THREE.ShaderMaterial {
-  return (outline ??= new THREE.ShaderMaterial({
-    side: THREE.BackSide, uniforms: { uW: { value: 0.075 } },
+const outlines = new Map<number, THREE.ShaderMaterial>();
+export function outlineMaterial(k = 1): THREE.ShaderMaterial {
+  let o = outlines.get(k); if (o) return o; outlines.set(k, o = new THREE.ShaderMaterial({
+    side: THREE.BackSide, uniforms: { uW: { value: 0.075 * k } },
     vertexShader: `attribute vec3 sn; uniform float uW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vec3 n=normalize(mat3(modelMatrix)*sn); float d=length(cameraPosition-w.xyz); w.xyz+=n*uW*clamp(d/60.,.5,1.5); gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `void main(){ gl_FragColor=vec4(.02,.023,.06,1.); }`,
-  }));
+  })); return o;
 }
 
 export interface InkMesh { group: THREE.Group; mat: THREE.ShaderMaterial; geo: THREE.BufferGeometry }
-export function inkMesh(i: Ink, line = true): InkMesh {
+export function inkMesh(i: Ink, line: boolean | number = true): InkMesh {
   const geo = i.build(), mat = inkMaterial(), group = new THREE.Group();
   const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; group.add(m);
-  if (line) { const o = new THREE.Mesh(geo, outlineMaterial()); o.frustumCulled = false; group.add(o); }
+  if (line) { const o = new THREE.Mesh(geo, outlineMaterial(line === true ? 1 : line)); o.frustumCulled = false; group.add(o); }
   return { group, mat, geo };
 }

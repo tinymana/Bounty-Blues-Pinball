@@ -1,5 +1,7 @@
 /** Original cast, inked in code: hard light from the left, heavy black on the right, two-colour jazz-sleeve backgrounds. */
 export interface Face {
+  /** painted portrait file; replaces the inked one */
+  img?: string;
   skin?: string; hair?: string; hc?: string; eyes?: string; iris?: string; mouth?: string; beard?: string; hat?: string; hatc?: string; coat?: string; trim?: string; collar?: string; acc?: string[]; bg?: string; bg2?: string; motif?: string; jaw?: number; brow?: number; wide?: number; robot?: boolean;
 }
 const mix = (a: string, b: string, t: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -56,7 +58,10 @@ const HAT: Record<string, (c: string, t: string) => string> = {
   veil: (c) => `<path d="M58 60C60 26 152 22 156 62C166 90 162 130 156 146C140 110 74 110 58 146C50 120 50 86 58 60Z" fill="${c}" opacity=".62" ${O}/><path d="M62 74L152 84M60 92L156 104M70 56L144 128M150 56L62 128" stroke="${INK}" stroke-width="1.5" opacity=".7"/>`,
 };
 
+/** where painted portraits are served from; the page sets it */
+export const paintedRoot = { url: (k: string) => `art/${k}.webp` };
 export function portrait(f: Face, cls = ''): string {
+  if (f.img) return `<svg class="portrait painted ${cls}" viewBox="0 0 200 240" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="200" height="240" fill="${f.bg ?? '#1b2366'}"/>${motif(f.motif ?? 'record', f.bg2 ?? '#e6421c')}<g class="p-body"><image href="${paintedRoot.url(f.img)}" x="0" y="2" width="200" height="250" preserveAspectRatio="xMidYMin slice"/></g></svg>`;
   const id = 'p' + ++uid, sk = f.skin ?? '#c98a5a', sh = mix(sk, '#2a0f3c', 0.48), hc = f.hc ?? '#1c1a2e', hl = mix(hc, '#ffffff', 0.34), j = f.jaw ?? 0, w = f.wide ?? 0, coat = f.coat ?? '#26306e', cs = mix(coat, '#070816', 0.55), trim = f.trim ?? '#fbe8c0';
   const [hb, hf] = (HAIR[f.hair ?? 'slick'] ?? HAIR.slick)(hc, hl), A = new Set(f.acc ?? []), br = f.brow ?? 0, L = 66 - w, R = 145 + w, cy = 152 + j;
   const head = `M${L} 86C${L - 3} 58 82 40 106 40C134 40 ${R + 3} 60 ${R} 94C${R - 1} 116 ${134 + w} ${134 + j} ${116 + w / 2} ${cy}Q104 ${cy + 8} ${92 - w / 2} ${cy - 1}C${74 - w} ${132 + j} ${L + 1} 112 ${L} 86Z`;

@@ -4,14 +4,15 @@ import type { Device } from '../playfield/devices';
 import type { EnvDef } from '../playfield/types';
 import { BALL_R, DECK_Z } from '../core/physics';
 import { FLIP, PlayfieldManager } from '../playfield/PlayfieldManager';
-import { BOT, Imgs, PX, SPLIT, TOP, X0, X1, arrowPts, paintLower, paintUpper } from './floor';
+import { BOT, Imgs, PX, SPLIT, TOP, X0, X1, arrowPts, labelsFor, paintLower, paintUpper } from './floor';
 import { Ink, InkMesh, SHARED, V, inkMesh } from './ink';
-import { View, buildView, flipperModel } from './views';
+import { Glow } from './post';
+import { View, artPanel, buildView, flipperModel } from './views';
 
 export type CamMode = 'cabinet' | 'overhead' | 'follow';
 export const CAMS: CamMode[] = ['cabinet', 'overhead', 'follow'];
 const SLABS = 6;
-const LAMP: Record<number, [number, number, number]> = { 1: [1, 0.3, 0.06], 2: [1, 0.85, 0.2], 3: [0.36, 0.95, 0.85] };
+const LAMP: Record<number, [number, number, number]> = { 1: [1, 0.44, 0.12], 2: [1, 0.85, 0.2], 3: [0.36, 0.95, 0.85] };
 
 export interface Skin { ball: string; flipper: string; trim: string }
 
@@ -34,8 +35,9 @@ export class Renderer {
 
   constructor(public canvas: HTMLCanvasElement, private imgs: Imgs) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.setClearColor(0x05060f, 1); THREE.ColorManagement.enabled = false;
-    for (const k of Object.keys(imgs)) { const t = new THREE.Texture(imgs[k]); t.needsUpdate = true; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; this.texs[k] = t; }
+    this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.setClearColor(0x05060f, 1); this.r.info.autoReset = false; THREE.ColorManagement.enabled = false;
+    for (const k of Object.keys(imgs)) { const t = new THREE.Texture(imgs[k]); t.needsUpdate = true; const mip = k.startsWith('m-'); t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mip; if (mip) t.anisotropy = 4; this.texs[k] = t; }
+    this.glow = new Glow(this.r);
     this.buildStatic();
   }
 
@@ -54,11 +56,14 @@ export class Renderer {
     // under-floor machinery glimpsed while the slabs turn
     const pit = new Ink(); for (let k = 0; k < 9; k++) { pit.box(-8 + k * 2.1, 28, 0.5, 27, -6, -5.4, '#2a3270', '#3d49a0'); pit.cyl(-7 + k * 2, 18 + (k * 7) % 22, 0.9, 0.9, -5.4, -4.6, { c: '#f0b84a', m: 1 }); } pit.box(0.8, 28, 24, 30, -7, -6, '#05060f'); this.scene.add(inkMesh(pit, false).group);
     // cabinet
-    const cab = new Ink(); cab.box(-10.3, 20.5, 0.9, 45, -3, 2.2, '#b3231c', '#e6421c'); cab.box(11.7, 20.5, 0.9, 45, -3, 2.2, '#b3231c', '#e6421c'); cab.box(0.7, -1.7, 22.9, 1.3, -3, 1.6, '#b3231c', '#e6421c'); cab.box(0.7, 43, 22.9, 0.9, -3, 2.4, '#b3231c', '#e6421c');
-    for (let k = 0; k < 7; k++) for (const x of [-10.3, 11.7]) cab.cyl(x, 2 + k * 6.4, 0.24, 0.2, 2.2, 2.4, { c: '#ffc247', e: 1 }, { c: '#ffe9a8', e: 1 }, 8);
+const cab = new Ink(), body = '#0d1134', lid = '#1b2258', lip = '#d63d1a';
+    cab.box(-10.35, 20.5, 0.8, 45, -3, 2.1, body, lid); cab.box(11.75, 20.5, 0.8, 45, -3, 2.1, body, lid); cab.box(0.7, -1.8, 22.9, 1.1, -3, 1.5, body, lid); cab.box(0.7, 43.05, 22.9, 0.8, -3, 2.3, body, lid);
+    cab.box(-9.86, 20.6, 0.2, 43.6, -0.2, 1.7, '#7a1f1b', lip); cab.box(11.26, 20.6, 0.2, 43.6, -0.2, 1.7, '#7a1f1b', lip); cab.box(0.7, 42.6, 21.2, 0.2, -0.2, 1.8, '#7a1f1b', lip);
+    for (let k = 0; k < 15; k++) for (const x of [-10.35, 11.75]) cab.cyl(x, 0.6 + k * 3, 0.17, 0.13, 2.1, 2.26, { c: '#ffc247', e: 1 }, { c: '#ffd86a', e: 1 }, 8); for (let k = 0; k < 13; k++) cab.cyl(-8.6 + k * 1.55, 43.05, 0.17, 0.13, 2.3, 2.46, { c: '#ffc247', e: 1 }, { c: '#ffd86a', e: 1 }, 8);
     this.scene.add(inkMesh(cab).group);
-    const apron = new Ink(); apron.prism([[-9.5, -1], [-2, -1], [-1.9, 0], [-9.5, 4]], 0, 1.35, '#7a1f1b', '#e6421c'); apron.prism([[9.5, -1], [2, -1], [1.9, 0], [9.5, 4]], 0, 1.35, '#7a1f1b', '#e6421c'); for (const s of [-1, 1]) apron.prism([[s * 9.1, -0.7], [s * 3.4, -0.7], [s * 3.2, 0.35], [s * 9.1, 3.3]], 1.35, 1.4, '#ffd23f', '#fbe8c0'); this.scene.add(inkMesh(apron).group);
-    const at = this.texs.logo; if (at) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshBasicMaterial({ map: at, transparent: true })); m.position.copy(V(-7.2, 0.7, 1.46)); m.rotation.x = -Math.PI / 2; this.scene.add(m); }
+    const apron = new Ink(); apron.prism([[-9.5, -1], [-2, -1], [-1.9, 0], [-9.5, 4]], 0, 1.35, '#7a1f1b', '#d63d1a'); apron.prism([[9.5, -1], [2, -1], [1.9, 0], [9.5, 4]], 0, 1.35, '#7a1f1b', '#d63d1a'); for (const s of [-1, 1]) apron.prism([[s * 9.25, -0.8], [s * 2.9, -0.8], [s * 2.8, 0.18], [s * 9.25, 3.5]], 1.35, 1.4, '#ffd23f', '#11163f'); this.scene.add(inkMesh(apron).group);
+    if (this.texs.orbit) for (const s of [-1, 1]) this.scene.add(artPanel(this.texs.orbit, [[s * 9.1, -0.7], [s * 3.0, -0.7], [s * 2.9, 0.14], [s * 9.1, 3.35]], 1.42, s < 0 ? [0.42, 0.62, 0.72, 0.98] : [0.62, 0.36, 0.98, 0.66], 0.8));
+    const at = this.texs.logo; if (at) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 2.65), new THREE.MeshBasicMaterial({ map: at, transparent: true })); m.position.copy(V(-6.9, 0.55, 1.46)); m.rotation.x = -Math.PI / 2; this.scene.add(m); }
     this.makeFlippers();
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.5, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x8ff0e6, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); this.beam.visible = false; this.scene.add(this.beam);
     this.backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: null }, uA: { value: 1 }, uI: { value: 1.777 }, uT: SHARED.uTime, uD: { value: 0.42 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy*2.,.9999,1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D map; uniform float uA,uI,uT,uD; void main(){ vec2 q=u-.5; if(uA<uI) q.x*=uA/uI; else q.y*=uI/uA; q*=.92; q.x+=sin(uT*.05)*.03; vec3 c=texture2D(map,q+.5).rgb; gl_FragColor=vec4(c*uD,1.); }' })); this.backdrop.frustumCulled = false; this.backdrop.renderOrder = -10; this.scene.add(this.backdrop);
@@ -98,6 +103,7 @@ export class Renderer {
   private setMap(m: THREE.Mesh, t: THREE.Texture) { (m.material as THREE.ShaderMaterial).uniforms.map.value = t; }
 
   private buildLamps(pf: PlayfieldManager) {
+    this.buildLabels(pf);
     if (this.lampMesh) { this.scene.remove(this.lampMesh); this.lampGeo!.dispose(); }
     const pos: number[] = [], uv: number[] = []; this.lampOf = [];
     for (const d of pf.devices) {
@@ -112,6 +118,18 @@ export class Renderer {
     const st = new Float32Array(pos.length / 3 * 2); for (let q = 0; q < st.length / 2; q++) { const j = q % 12; if (j < 6) { const c = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]][j]; st[q * 2] = c[0]; st[q * 2 + 1] = c[1]; } } g.setAttribute('q', new THREE.BufferAttribute(st, 2));
     this.lampGeo = g; this.lampMesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec2 k,q; attribute vec4 c; varying vec2 vk,vq; varying vec4 vc; void main(){ vk=k; vq=q; vc=c; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vk,vq; varying vec4 vc; void main(){ if(vk.x>1.5){ float d=max(0.,1.-length(vq)); gl_FragColor=vec4(vc.rgb,min(1.,d*1.5*d)*vc.a); } else gl_FragColor=vec4(mix(vc.rgb,vec3(1.,.95,.7),smoothstep(.55,1.,vk.y)*.75),min(1.,vc.a*1.35)); }' })); this.lampMesh.frustumCulled = false; this.lampMesh.renderOrder = 2; this.scene.add(this.lampMesh);
   }
+  private labels: { mesh: THREE.Mesh; tex: THREE.CanvasTexture; ids: string[]; a: number[] } | null = null;
+  private buildLabels(pf: PlayfieldManager) {
+    if (this.labels) { this.scene.remove(this.labels.mesh); this.labels.mesh.geometry.dispose(); (this.labels.mesh.material as THREE.Material).dispose(); this.labels.tex.dispose(); this.labels = null; }
+    const L = labelsFor(pf.env); if (!L.length) return; const RW = 512, RH = 56, c = document.createElement('canvas'); c.width = RW; c.height = RH * L.length; const g = c.getContext('2d')!; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const pos: number[] = [], uv: number[] = [], ix: number[] = [];
+    L.forEach((l, i) => { const y = RH * (i + 0.5); g.font = 'italic 800 42px "Barlow Condensed", sans-serif'; const t = l.text.toUpperCase(); g.lineWidth = 12; g.strokeStyle = '#05060f'; g.strokeText(t, RW / 2, y + 2, RW - 20); g.fillStyle = '#fff4d2'; g.fillText(t, RW / 2, y + 2, RW - 20);
+      const h = 0.98, w = h * RW / RH / 2, z = l.z ? DECK_Z + 0.2 : 0.1; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = V(l.x + u * w, l.y + v * h / 2, z); pos.push(q.x, q.y, q.z); uv.push((u + 1) / 2, 1 - (i + (1 - v) / 2) / L.length); } ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('o', new THREE.BufferAttribute(new Float32Array(L.length * 4), 1)); geo.setIndex(ix);
+    const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: tex } }, vertexShader: 'attribute float o; varying float k; varying vec2 u; void main(){ k=o; u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float k; varying vec2 u; uniform sampler2D m; void main(){ vec4 c=texture2D(m,u); if(c.a*k<.01) discard; gl_FragColor=vec4(c.rgb,c.a*k); }' })); mesh.frustumCulled = false; mesh.renderOrder = 3; this.scene.add(mesh);
+    this.labels = { mesh, tex, ids: L.map(l => l.id), a: L.map(() => 0) };
+  }
+  private updateLabels(dt: number, moving: boolean) { const L = this.labels; if (!L) return; const o = L.mesh.geometry.getAttribute('o') as THREE.BufferAttribute; let any = false; L.ids.forEach((id, i) => { const t = !moving && this.lampFor(id) ? 1 : 0; L.a[i] += (t - L.a[i]) * Math.min(1, dt * 7); if (L.a[i] > 0.01) any = true; for (let k = 0; k < 4; k++) o.setX(i * 4 + k, L.a[i]); }); o.needsUpdate = true; L.mesh.visible = any; }
+  private glow: Glow; glowOn = true;
   private lampFor(id: string) { const L = this.s!.lit; if (L.has(id)) return L.get(id)!; return 0; }
 
   /** called by the game when a transformation starts */
@@ -161,7 +179,7 @@ export class Renderer {
   }
 
   // ---- camera ----
-  resize(w: number, h: number, dpr: number) { this.w = w; this.h = h; SHARED.uDpr.value = dpr * this.quality; this.r.setPixelRatio(dpr * this.quality); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fit(); (this.backdrop.material as THREE.ShaderMaterial).uniforms.uA.value = w / h; }
+  resize(w: number, h: number, dpr: number) { this.w = w; this.h = h; SHARED.uDpr.value = dpr * this.quality; this.r.setPixelRatio(dpr * this.quality); this.r.setSize(w, h, false); this.glow.size(w * dpr * this.quality, h * dpr * this.quality); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fit(); (this.backdrop.material as THREE.ShaderMaterial).uniforms.uA.value = w / h; }
 
   /** Finds the closest camera that still shows the entire table inside the part of the screen the HUD leaves free. */
   fit() {
@@ -192,7 +210,7 @@ export class Renderer {
   project(x: number, y: number, z = 1): [number, number] { const v = V(x, y, z).project(this.cam); return [(v.x * 0.5 + 0.5) * this.w, (-v.y * 0.5 + 0.5) * this.h]; }
 
   frame(dt: number) {
-    const s = this.s; if (!s) return; this.time += dt; SHARED.uTime.value = this.time; const pf = s.pf;
+    const s = this.s; if (!s) return; this.r.info.reset(); this.time += dt; SHARED.uTime.value = this.time; const pf = s.pf;
     const all = new Set<Device>([...pf.base, ...pf.devices, ...pf.leaving]);
     const pal = pf.env.pal;
     for (const [d, v] of this.views) if (!all.has(d)) { this.scene.remove(v.group); v.dispose(); this.views.delete(d); }
@@ -207,9 +225,10 @@ export class Renderer {
     // lamps
     if (this.lampGeo) {
       const c = this.lampGeo.getAttribute('c') as THREE.BufferAttribute, A = c.array as Float32Array;
-      for (const L of this.lampOf) { const st = this.lampFor(L.id), on = st && !s.trans.active ? 0.76 + 0.24 * Math.sin(this.time * (st === 1 ? 9 : 6) - L.from) : 0, k = LAMP[st] ?? LAMP[1]; for (let q = L.from; q < L.from + L.n; q++) { A[q * 4] = k[0]; A[q * 4 + 1] = k[1]; A[q * 4 + 2] = k[2]; A[q * 4 + 3] = on; } }
+      for (const L of this.lampOf) { const st = this.lampFor(L.id), on = st && !s.trans.active ? (st === 1 ? 0.9 : 0.7) + 0.24 * Math.sin(this.time * (st === 1 ? 9 : 6) - L.from) : 0, k = LAMP[st] ?? LAMP[1]; for (let q = L.from; q < L.from + L.n; q++) { A[q * 4] = k[0]; A[q * 4 + 1] = k[1]; A[q * 4 + 2] = k[2]; A[q * 4 + 3] = on; } }
       c.needsUpdate = true;
     }
+    this.updateLabels(dt, !!s.trans.active);
     // general illumination
     const giT = this.light === 'blues' ? 0.18 : this.light === 'midnight' ? 0.72 + 0.28 * Math.sin(this.time * 7) : pf.tilted ? 0.05 : s.trans.active ? 0.6 : 1; this.gi += (giT - this.gi) * Math.min(1, dt * 4); SHARED.uGi.value = this.gi;
     const T = this.light === 'midnight' ? [0.86, 0.86, 1.18] : this.light === 'wanted' ? [1.12, 0.82, 0.82] : this.light === 'blues' ? [0.8, 0.9, 1.25] : [1, 1, 1]; this.tint.lerp(new THREE.Vector3(...(T as [number, number, number])), Math.min(1, dt * 3)); SHARED.uTint.value.copy(this.tint); SHARED.uFlashAll.value = Math.max(0, SHARED.uFlashAll.value - dt * 3);
@@ -218,7 +237,7 @@ export class Renderer {
     const su = (this.spot.material as THREE.ShaderMaterial).uniforms; su.uA.value += ((this.light === 'blues' ? 0.55 : 0) - su.uA.value) * Math.min(1, dt * 3); this.spot.visible = su.uA.value > 0.02;
     if (this.spot.visible) { const b = pf.world.balls[0]; if (b) { const p = this.project(b.x, b.y); su.uP.value.set(p[0] / this.w, 1 - p[1] / this.h); } const t = s.blues && pf.device(s.blues.shot); const l = t?.spec.lamp; if (l) { const p = this.project(l[0], l[1]); su.uQ.value.set(p[0] / this.w, 1 - p[1] / this.h); } else su.uQ.value.set(-9, -9); su.uR.value = this.w / this.h; }
     this.drawDebug(pf);
-    this.r.render(this.scene, this.cam);
+    if (this.glowOn && this.quality > 0.65) this.glow.render(this.scene, this.cam); else { this.r.setRenderTarget(null); this.r.render(this.scene, this.cam); }
   }
   private lampDirty = '';
   flash(k = 1) { SHARED.uFlashAll.value = Math.max(SHARED.uFlashAll.value, k); }
