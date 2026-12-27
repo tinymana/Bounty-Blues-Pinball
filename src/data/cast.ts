@@ -2,11 +2,11 @@ import type { Face } from '../art/portrait';
 
 export const FACES: Record<string, Face> = {
   johnny: { img: 'face-johnny', skin: '#e2a878', hair: 'pomp', hc: '#ff8a1f', eyes: 'tint', iris: '#ffd23f', mouth: 'grin', coat: '#7a2f8f', trim: '#ffd23f', acc: ['phones', 'mic'], bg: '#1b2366', bg2: '#ff3d6e', motif: 'record' },
-  ruby: { skin: '#d99a78', hair: 'sweep', hc: '#b3121f', eyes: 'normal', iris: '#3fb8a0', mouth: 'lips', coat: '#a0142c', trim: '#ffd23f', collar: 'fur', acc: ['earring'], bg: '#0f3f45', bg2: '#ffd23f', motif: 'dice' },
-  undertaker: { skin: '#b9b4a4', hair: 'long', hc: '#e8e2d0', eyes: 'glow', iris: '#9be564', mouth: 'frown', hat: 'tophat', hatc: '#1a1c2c', coat: '#1a1c2c', trim: '#7a1f2b', collar: 'suit', jaw: 8, wide: -3, bg: '#23303a', bg2: '#4f6f5f', motif: 'moon' },
-  midnight: { skin: '#8a5a48', hair: 'afro', hc: '#c9cfda', eyes: 'round', iris: '#7de0ff', mouth: 'smirk', coat: '#3a2a7a', collar: 'lab', beard: 'goatee', bg: '#1a1440', bg2: '#5a4ac8', motif: 'stars' },
-  mercury: { skin: '#a8643c', hair: 'buzz', hc: '#f4ead0', eyes: 'goggles', iris: '#ff8a1f', mouth: 'pick', coat: '#f4ead0', trim: '#e0281c', collar: 'high', acc: ['halo'], bg: '#c9582a', bg2: '#ffd23f', motif: 'rays' },
-  conductor: { skin: '#7a4a36', hair: 'slick', hc: '#e8e2d0', eyes: 'monocle', iris: '#e0281c', mouth: 'neutral', beard: 'full', coat: '#12142c', trim: '#e0281c', collar: 'suit', jaw: 3, wide: 3, brow: 2, bg: '#5a0f1c', bg2: '#12142c', motif: 'bars' },
+  ruby: { img: 'face-ruby', skin: '#d99a78', hair: 'sweep', hc: '#b3121f', eyes: 'normal', iris: '#3fb8a0', mouth: 'lips', coat: '#a0142c', trim: '#ffd23f', collar: 'fur', acc: ['earring'], bg: '#0f3f45', bg2: '#ffd23f', motif: 'dice' },
+  undertaker: { img: 'face-undertaker', skin: '#b9b4a4', hair: 'long', hc: '#e8e2d0', eyes: 'glow', iris: '#9be564', mouth: 'frown', hat: 'tophat', hatc: '#1a1c2c', coat: '#1a1c2c', trim: '#7a1f2b', collar: 'suit', jaw: 8, wide: -3, bg: '#23303a', bg2: '#4f6f5f', motif: 'moon' },
+  midnight: { img: 'face-midnight', skin: '#8a5a48', hair: 'afro', hc: '#c9cfda', eyes: 'round', iris: '#7de0ff', mouth: 'smirk', coat: '#3a2a7a', collar: 'lab', beard: 'goatee', bg: '#1a1440', bg2: '#5a4ac8', motif: 'stars' },
+  mercury: { img: 'face-mercury', skin: '#a8643c', hair: 'buzz', hc: '#f4ead0', eyes: 'goggles', iris: '#ff8a1f', mouth: 'pick', coat: '#f4ead0', trim: '#e0281c', collar: 'high', acc: ['halo'], bg: '#c9582a', bg2: '#ffd23f', motif: 'rays' },
+  conductor: { img: 'face-conductor', skin: '#7a4a36', hair: 'slick', hc: '#e8e2d0', eyes: 'monocle', iris: '#e0281c', mouth: 'neutral', beard: 'full', coat: '#12142c', trim: '#e0281c', collar: 'suit', jaw: 3, wide: 3, brow: 2, bg: '#5a0f1c', bg2: '#12142c', motif: 'bars' },
   // Neon District
   lola: { skin: '#f0c49a', hair: 'bob', hc: '#2b4ba0', eyes: 'narrow', iris: '#ff3d6e', mouth: 'cig', coat: '#ff3d6e', bg: '#13245a', bg2: '#39a8d8', motif: 'city' },
   fingers: { skin: '#caa07a', hair: 'receding', hc: '#3a2a20', eyes: 'round', iris: '#9be564', mouth: 'grin', beard: 'moustache', coat: '#4f6f3f', collar: 'suit', trim: '#ffd23f', bg: '#3a1750', bg2: '#ff8a1f', motif: 'grid' },
