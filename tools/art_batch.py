@@ -23,6 +23,8 @@ def save(im, name, q=84): im.save(f'{O}/{name}.webp', quality=q, method=6); prin
 for f in sorted(glob.glob(f'{U}/**/*.png', recursive=True)):
     k = os.path.basename(f)[:-4]
     if k.startswith('pf-'): save(Image.open(f).convert('RGB').resize((1008, 1325), Image.LANCZOS), k, 82)
+    elif k.startswith('room-'): save(Image.open(f).convert('RGB').resize((840, 630), Image.LANCZOS), k, 80)
+    elif k.startswith('cut-'): save(Image.open(f).convert('RGB').resize((1160, 870), Image.LANCZOS), k, 80)
     elif k.startswith('low-'): save(Image.open(f).convert('RGB').resize((1152, 768), Image.LANCZOS), k, 82)
     elif k.startswith('m-'):
         im = Image.fromarray(cut(f, 16, 90 if k in ('m-van', 'm-pirate', 'm-building', 'm-guard', 'm-watertank', 'm-sentry', 'm-submarine', 'm-yacht', 'm-convoy', 'm-freight', 'm-saloon', 'm-deckhand', 'm-reactor', 'm-turret') else 0)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()); im.thumbnail((512, 512), Image.LANCZOS)

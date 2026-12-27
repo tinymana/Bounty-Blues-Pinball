@@ -12,3 +12,8 @@ export const WORLD_ART: Record<string, string[]> = {
 export const BOOT = ['title', 'title-p', 'logo', 'ball', 'orbit', 'skyline', 'nova-cool'];
 export const FACES_PAINTED = ['johnny', 'ruby', 'undertaker', 'midnight', 'mercury', 'conductor', 'marlowe', 'gasket', 'pixel', 'suture', 'lucky', 'bolt', 'jackal', 'sable', 'brick', 'mirage', 'broker', 'anchor', 'lola', 'fingers', 'twins', 'velvet', 'ghostwire', 'dynah', 'sixgun', 'boxcar', 'coyote', 'preacher', 'marrow', 'tinker', 'widow', 'rustbucket', 'echo', 'bishop', 'baccarat', 'pearl', 'commodore', 'goldie', 'warden', 'isotope', 'cadenza', 'cipher', 'fortissimo'].map(k => 'face-' + k);
 export const PAINTED = [...new Set(Object.values(WORLD_ART).flat())];
+/** pictures shown by the page itself (ship rooms, story scenes); warmed in the background */
+export const ROOMS = ['window', 'cockpit', 'tv', 'computer', 'kitchen', 'comms', 'garage', 'cabin'].map(k => 'room-' + k);
+export const SCENE_ART = ['intro-1', 'intro-2', 'intro-3', 'ch2-1', 'ch2-2', 'ch3-1', 'ch4-1', 'ch4-2', 'ch5-1', 'end-1', 'end-2', 'end-3'].map(k => 'cut-' + k);
+/** scenes that have an animated version in public/art/<key>.mp4; the still is its first frame */
+export const CLIPS = new Set<string>([]);

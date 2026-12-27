@@ -1,5 +1,5 @@
 import { ENVS } from './data/env';
-import { BOOT, FACES_PAINTED, WORLD_ART } from './data/art';
+import { BOOT, FACES_PAINTED, ROOMS, SCENE_ART, WORLD_ART } from './data/art';
 import '@fontsource/bowlby-one/latin-400.css'; import '@fontsource/bangers/latin-400.css';
 import '@fontsource/barlow-condensed/latin-500.css'; import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css'; import '@fontsource/barlow-condensed/latin-800.css'; import '@fontsource/barlow-condensed/latin-800-italic.css';
 import './ui/style.css';
@@ -160,6 +160,7 @@ async function boot() {
   game.settings = save.settings; game.onPause = () => void pauseMenu(); applySettings(); $('#ld')?.remove(); title(); Object.assign(window, { __bb: { game, save, act, audio } });
   void CHAPTERS;
   // the rest arrives in the order it will be needed: the first hunt, faces, then the other worlds
-  void (async () => { for (const w of ['neon', 'space']) await loadWorlds([w]); await Promise.all(FACES_PAINTED.map(fetchArt)); for (const w of ['blue', 'yard', 'dust', 'sun']) await loadWorlds([w]); })();
+  const warm = (ks: string[]) => Promise.all(ks.map(k => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = art(k); })));
+  void (async () => { await warm(SCENE_ART.slice(0, 3)); for (const w of ['neon', 'space']) await loadWorlds([w]); await warm(ROOMS); await warm(FACES_PAINTED); await warm(SCENE_ART.slice(3)); for (const w of ['blue', 'yard', 'dust', 'sun']) await loadWorlds([w]); })();
 }
 void boot();

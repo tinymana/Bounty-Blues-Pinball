@@ -13,7 +13,8 @@ import type { Bounty } from '../missions/types';
 import { faceOf } from './comic';
 import { art, esc } from './dom';
 
-const top = (t: string, back = 'hub') => `<div class="top"><button class="back" data-a="${back}" aria-label="Back">←</button><h2>${t}</h2></div>`;
+const ROOM_OF: Record<string, string> = { Cockpit: 'cockpit', Television: 'tv', Garage: 'garage', Kitchen: 'kitchen', Cabin: 'cabin', 'Criminal database': 'computer', Wanted: 'comms' };
+const top = (t: string, back = 'hub') => `<div class="top${ROOM_OF[t] ? ' rm' : ''}"${ROOM_OF[t] ? ` style="background-image:url(${art('room-' + ROOM_OF[t])})"` : ''}><button class="back" data-a="${back}" aria-label="Back">←</button><h2>${t}</h2></div>`;
 const stars = (d: number) => `<span class="stars" aria-label="Difficulty ${d} of 5">${'★'.repeat(d)}<i>${'★'.repeat(5 - d)}</i></span>`;
 const ink = (s: string) => s.replace('<svg class="portrait', '<svg class="portrait');
 export const ART_OF: Record<string, string> = { neon: 'freeway', dust: 'skyline', yard: 'orbit', blue: 'club', sun: 'boarding', space: 'orbit' };
@@ -46,7 +47,7 @@ ${o.note ? `<p class="card">${esc(o.note)}</p>` : ''}${o.intel && !o.intel.bough
 const stat = (c: Career) => `<div class="stat"><div><span>Credits</span><b class="yel">${money(c.credits)}</b></div><div><span>Debt</span><b class="org">${c.debt ? (c.debt / 1e6).toFixed(2) + 'M' : 'Paid'}</b></div><div><span>Hull</span><b>${Math.round(c.hull)}%</b></div><div><span>Week</span><b>${c.week}</b></div><button class="pbtn" style="height:44px" data-a="hubmenu" aria-label="Menu"><i></i></button></div>`;
 export function hub(c: Career) {
   const ch = CHAPTERS[c.chapter], goal = !ch ? 'Fly free. Take what work you like.' : c.rep < ch.rep ? `Build your name: ${c.rep} of ${ch.rep} reputation` : ch.goal;
-  return `<div class="screen hub">${stat(c)}<div class="goal">${esc(goal)}</div>${shipSvg(c.planet, c.crew.map(id => portrait(FACES[id])), c.contracts.filter(k => !c.seen.includes(k.key)).length, c.hull)}</div>`;
+  return `<div class="screen hub">${stat(c)}<div class="goal">${esc(goal)}</div>${shipSvg(c.planet, c.crew, c.contracts.filter(k => !c.seen.includes(k.key)).length, c.hull, c.contracts.map(contractBounty).map(b => faceOf(b).img?.slice(5) ?? '').filter(Boolean).slice(0, 3))}</div>`;
 }
 export const windowView = (c: Career) => `<div class="screen window" data-a="hub">${view(c.planet, Math.max(320, innerWidth), Math.max(400, innerHeight), 'big')}<div style="position:absolute;left:20px;right:20px;bottom:calc(var(--sab) + 40px)"><h2 style="font-size:34px;color:var(--yellow);-webkit-text-stroke:7px #05060f;paint-order:stroke fill">${TABLES.find(t => t.id === c.planet)?.name}</h2><p class="big" style="text-shadow:0 2px 4px #000">${TABLES.find(t => t.id === c.planet)?.blurb}</p></div></div>`;
 
