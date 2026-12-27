@@ -10,5 +10,5 @@ export const WORLD_ART: Record<string, string[]> = {
 };
 /** the title screen and the cabinet itself; everything else streams in behind the menus */
 export const BOOT = ['title', 'title-p', 'logo', 'ball', 'orbit', 'skyline', 'nova-cool'];
-export const FACES_PAINTED = ['johnny', 'ruby', 'undertaker', 'midnight', 'mercury', 'conductor', 'marlowe', 'gasket', 'pixel', 'suture', 'lucky', 'bolt', 'jackal', 'sable', 'brick', 'mirage', 'broker', 'anchor', 'lola', 'fingers', 'twins', 'velvet', 'ghostwire'].map(k => 'face-' + k);
+export const FACES_PAINTED = ['johnny', 'ruby', 'undertaker', 'midnight', 'mercury', 'conductor', 'marlowe', 'gasket', 'pixel', 'suture', 'lucky', 'bolt', 'jackal', 'sable', 'brick', 'mirage', 'broker', 'anchor', 'lola', 'fingers', 'twins', 'velvet', 'ghostwire', 'dynah', 'sixgun', 'boxcar', 'coyote', 'preacher', 'marrow', 'tinker', 'widow', 'rustbucket', 'echo', 'bishop', 'baccarat', 'pearl', 'commodore', 'goldie', 'warden', 'isotope', 'cadenza', 'cipher', 'fortissimo'].map(k => 'face-' + k);
 export const PAINTED = [...new Set(Object.values(WORLD_ART).flat())];
