@@ -1,0 +1,26 @@
+{
+  "name": "bounty-blues-pinball",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/physics.test.ts && tsx tests/career.test.ts && tsx tests/environments.test.ts && tsx tests/missions.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/bangers": "^6.0.0",
+    "@fontsource/barlow-condensed": "^6.0.0",
+    "@fontsource/bowlby-one": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
