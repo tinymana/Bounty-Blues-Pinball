@@ -13,7 +13,7 @@ export interface Mods {
   balls: number; ballSave: number; timer: number; locks: number; scanner: number; pegs: number; kickback: number;
   insurance: number; reward: number; extraBall: number; jackpot: number; hack: number; lead: number; salvage: number; medic: number; tilt: number; hidden: boolean; drops: number;
 }
-export const BASE_MODS: Mods = { balls: 3, ballSave: 10, timer: 1, locks: 0, scanner: 0, pegs: 0, kickback: 1, insurance: 0, reward: 1, extraBall: 0, jackpot: 1, hack: 1, lead: 1, salvage: 0, medic: 0, tilt: 1, hidden: false, drops: 0 };
+export const BASE_MODS: Mods = { balls: 3, ballSave: 16, timer: 1, locks: 0, scanner: 0, pegs: 0, kickback: 1, insurance: 0, reward: 1, extraBall: 0, jackpot: 1, hack: 1, lead: 1, salvage: 0, medic: 0, tilt: 1, hidden: false, drops: 0 };
 
 export type Mode = 'contract' | 'free' | 'practice' | 'endless' | 'versus';
 export type Say = { text: string; sub?: string; big?: boolean; voice?: string };
@@ -214,6 +214,9 @@ export class GameSession {
     this.mission?.light(L);
     if (!this.mission) for (const s of this.pf.env.shots) if (s !== 'spinner' && s !== this.pf.env.secret) L.set(s, 3);
     if (this.skillT > 0 && this.pf.env.skill && !L.has(this.pf.env.skill)) L.set(this.pf.env.skill, 3);
+    // when the target is upstairs and the ball is not, light the way up too
+    this.up = this.pf.world.balls.some(b => b.layer === 1 && !b.fake);
+    if (!this.up) { const lit = [...L].filter(e => e[1] === 1).map(e => e[0]); if (lit.length && lit.every(id => { const d = this.pf.device(id); return d && d.spec.layer === 1; })) for (const d of this.pf.devices) if (d.spec.t === 'ramp' && d.spec.to === 1) L.set(d.spec.id, 1); }
     for (const d of this.pf.devices) d.lamp = L.has(d.spec.id) ? 2 : 0;
   }
 
@@ -252,6 +255,7 @@ export class GameSession {
       if (this.midnight > 0 && (this.midnight -= dt) <= 0) { this.endMidnight(); }
       if (this.blues && (this.blues.t -= dt) <= 0) { this.blues = null; this.emit('light', 'normal'); this.emit('music', 'resume'); this.emit('say', { text: 'PLAY IT OUT', sub: 'No encore this time' }); this.relight(); }
     }
+    if (this.up !== this.pf.world.balls.some(b => b.layer === 1 && !b.fake)) this.relight();
     this.mission?.tick(dt, hold);
     this.rivalTick(dt);
     this.env.tick(dt); this.ramps.tick(dt); this.boss.tick(dt, hold);
@@ -260,5 +264,5 @@ export class GameSession {
     // the machine never strands the player without a ball
     if (!this.pf.world.balls.some(b => !b.fake) && !this.over) { this.emptyT += dt; if (this.emptyT > 6) { this.emptyT = 0; this.serve(); } } else this.emptyT = 0;
   }
-  private emptyT = 0;
+  private emptyT = 0; private up = false;
 }

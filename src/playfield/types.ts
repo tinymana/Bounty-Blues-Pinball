@@ -57,6 +57,8 @@ export interface EnvDef {
   /** where a carried ball re-enters after the table transforms */
   entry: { x: number; y: number; vx: number; vy: number; layer?: number };
   gravity?: [number, number];
+  /** an upper deck that rises out of the floor: it carries up any ball it comes up under */
+  deck?: { hull: string; floor: string; halfW: number; y0: number; y1: number; top: number; out: [number, number] };
   devices: Spec[];
   /** what each shot is called here */
   labels: Record<string, string>;

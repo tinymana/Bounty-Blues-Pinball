@@ -1,10 +1,10 @@
-import { BALL_R, Ball, Collider, TICK, World, circ, seg } from '../core/physics';
+import { DECK_Z, BALL_R, Ball, Collider, TICK, World, circ, seg } from '../core/physics';
 import { Device, TableHost, mkFlipper } from './devices';
 import type { EnvDef, P, Spec } from './types';
 
 export const ARCH = { x: 0.75, y: 31.2, r: 10.25 };
 export const LANE_X = 10.25;
-export const FLIP = { x: 3.68, y: 6.3, len: 3.15 };
+export const FLIP = { x: 3.58, y: 6.3, len: 3.15 };
 
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n: number): P[] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as P; });
@@ -21,6 +21,7 @@ export const BASE: Spec[] = [
   { t: 'wall', id: 'guideR', mat: 'metal', pts: [[8.05, 12.4], [8.05, 9.15], [4.25, 6.96]] },
   { t: 'block', id: 'slingL', pts: [[-6.45, 12.6], [-6.45, 10.1], [-4.0, 8.68], [-3.92, 9.0], [-6.2, 12.75]] },
   { t: 'block', id: 'slingR', pts: [[6.45, 12.6], [6.45, 10.1], [4.0, 8.68], [3.92, 9.0], [6.2, 12.75]] },
+  { t: 'post', id: 'centerPost', x: 0, y: 3.05, r: 0.3 },
   { t: 'lane', id: 'inlaneL', x: -7.25, y: 11, r: 0.6 },
   { t: 'lane', id: 'inlaneR', x: 7.25, y: 11, r: 0.6 },
   { t: 'lane', id: 'outlaneL', x: -8.8, y: 9.5, r: 0.7 },
@@ -104,7 +105,7 @@ export class PlayfieldManager implements TableHost {
     this.outlanePegs = level;
     for (const id of ['pegL', 'pegR']) { const d = this.base.find(b => b.spec.id === id); if (d) { this.colliders.remove(d); this.base.splice(this.base.indexOf(d), 1); } }
     if (level > 0) for (const s of [-1, 1]) {
-      const d = new Device({ t: 'post', id: s < 0 ? 'pegL' : 'pegR', x: s * 8.05, y: 12.6, r: 0.12 + level * 0.09 }, this, true);
+      const d = new Device({ t: 'post', id: s < 0 ? 'pegL' : 'pegR', x: s * 8.05, y: 12.6, r: 0.12 + level * 0.045 /* the gap always stays wider than a ball */ }, this, true);
       this.base.push(d); this.colliders.add(d);
     }
   }
@@ -163,7 +164,21 @@ export class PlayfieldManager implements TableHost {
     for (const d of this.devices) d.update();
     for (let i = this.leaving.length - 1; i >= 0; i--) { const d = this.leaving[i]; d.update(); if (d.dep <= 0 && d.want === 0) { this.colliders.remove(d); this.leaving.splice(i, 1); } }
     w.tick();
+    if (this.env.deck) this.liftDeck(this.env.deck);
+    // the deck has folded away (or the ball rolled off its lip): it lands on the main table and keeps rolling
+    for (const b of w.balls) if (b.layer === 1 && b.state === 'free' && (!this.env.devices.some(d => d.layer === 1) || b.y < 15)) { b.layer = 0; b.z += DECK_Z; b.safeLayer = 0; b.still = 0; }
     for (const b of w.balls) if (b.state === 'free' && b.still > 2.6 && !this.resting(b)) this.ballSearch(b);
+  }
+
+  /** The hull closes around whatever was rolling there. Balls over the deck ride up on it; balls in front are pushed clear. */
+  private liftDeck(k: NonNullable<EnvDef['deck']>) {
+    const hull = this.device(k.hull), floor = this.device(k.floor); if (!hull?.want || !floor) return;
+    for (const b of this.world.balls) {
+      if (b.layer !== 0 || b.state !== 'free' || Math.abs(b.x) > k.halfW || b.y < k.y0) continue;
+      if (b.y > k.y1) { if (floor.solid) { b.layer = 1; b.x = Math.max(-5.4, Math.min(5.4, b.x)); b.y = Math.min(k.top, Math.max(k.y1 + 2, b.y)); b.px = b.x; b.py = b.y; b.vx *= 0.4; b.vy *= 0.4; b.still = 0; } }
+      else if (!hull.solid) b.vy -= 300 * TICK;
+      else if (b.still > 0.5) { b.x = k.out[0]; b.y = k.out[1]; b.px = b.x; b.py = b.y; b.vx = this.world.rand() * 8 - 4; b.vy = -14; b.still = 0; }
+    }
   }
 
   /** a ball lying on a raised flipper or waiting on the plunger is not stuck */

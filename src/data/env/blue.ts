@@ -30,7 +30,7 @@ export const reef: EnvDef = {
     orbitL(124), orbitR(56), ...orbitSensors(),
     { t: 'ramp', id: 'leftRamp', look: 'pipe', anim: 'unroll', lamp: [-4.0, 18.6, 94], path: [[-4.1, 21.4, 0], [-4.2, 23.6, 0.6], [-4.2, 26.4, 1.8], [-2.6, 30.8, 3.2], [1.6, 32.8, 3.6], [6.0, 31.6, 3.6], [8.8, 28.4, 3.5], ...homeR.slice(1)] },
     { t: 'ramp', id: 'rightRamp', look: 'pipe', anim: 'unroll', at: 0.3, lamp: [4.0, 18.6, 86], path: [[4.1, 21.4, 0], [4.2, 23.6, 0.7], [4.2, 26.4, 2.2], [3.0, 30.4, 4.8], [-1.6, 33.4, 5.2], [-6.0, 32.4, 5.0], [-8.8, 28.4, 4.0], ...homeL.slice(1)] },
-    { t: 'mover', id: 'submarine', look: 'sub', path: [[-0.9, 26.4], [0.9, 27.6], [0, 29.2]], loop: true, speed: 4, lamp: [0, 21.4, 90], parts: [{ tag: 'sub', ax: -0.7, ay: 0, bx: 0.7, by: 0, r: 0.6, look: 'sub' }] },
+    { t: 'mover', id: 'submarine', look: 'sub', path: [[-0.9, 26.4], [0.9, 27.6], [0, 29.2]], loop: true, speed: 4, lamp: [0, 21.4, 90], parts: [{ tag: 'sub', ax: -0.7, ay: 0.2, bx: 0.7, by: -0.2, r: 0.6, look: 'sub' }] },
     { t: 'scoop', id: 'hatch', x: 0, y: 35.8, r: 0.95, out: [3, -20], look: 'airlock', lamp: [0, 23.4, 90] },
     { t: 'wall', id: 'wreck', mat: 'metal', h: 1.4, anim: 'rise', pts: [[-1.9, 35.0], [-1.3, 36.8], [0, 37.6], [1.3, 36.8], [1.9, 35.0]] },
     { t: 'target', id: 'mines', x: -6.55, y: 28.0, ang: -25, w: 1.4, lamp: [-6.4, 23.6, 96] }, { t: 'target', id: 'mines', x: 6.55, y: 28.0, ang: 205, w: 1.4, lamp: [6.4, 23.6, 84] },

@@ -9,6 +9,14 @@ export interface TableHost {
   device(id: string): Device | undefined;
 }
 
+/** Kick-outs are set up the way an operator sets them: the ball comes back to a flipper, not down the middle. */
+export function feedFlipper(x: number, y: number, vx: number, vy: number, g: number): number {
+  const d = y - 7; if (d < 3 || vy > 5) return vx;
+  const t = (vy + Math.sqrt(vy * vy + 2 * g * d)) / g, land = x + vx * t; // vy is negative on the way down
+  if (Math.abs(land) > 1.9 && Math.abs(land) < 3.1) return vx;
+  return ((land < 0 ? -2.45 : 2.45) - x) / t;
+}
+
 export const insidePoly = (pts: P[], x: number, y: number) => {
   let c = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -25,6 +33,7 @@ export class Device {
   cols: Collider[] = [];
   rails: Rail[] = [];
   fields: Field[] = [];
+  private grip = 0; private letGo = 0;
   flippers: Flipper[] = [];
   /** 0 stowed .. 1 deployed */
   dep = 1;
@@ -98,7 +107,7 @@ export class Device {
       case 'target': {
         const a = (spec.ang * Math.PI) / 180, w = (spec.w ?? 1.5) / 2, tx = -Math.sin(a) * w, ty = Math.cos(a) * w;
         this.cols.push(seg(spec.x - tx, spec.y - ty, spec.x + tx, spec.y + ty, 0.16, {
-          layer: L, e: 0.45, sound: 'none',
+          layer: L, e: 0.28, sound: 'none',
           hit: (b, imp) => { if (imp > 3 && this.cool <= 0) { host.coil('target', spec.x, spec.y); hitShot()(b, imp); } },
         }));
         break;
@@ -124,8 +133,9 @@ export class Device {
         this.x = spec.x; this.y = spec.y; this.open = !spec.off;
         this.fields.push({
           on: true, layer: L, owner: this, force: (b, h) => {
-            if (!this.open) return;
+            if (!this.open || this.letGo > 0) { this.letGo -= h; return; }
             const dx = spec.x - b.x, dy = spec.y - b.y, d = Math.hypot(dx, dy);
+            if (spec.grab && d < 0.6 && (this.grip += h) > 1) { this.grip = 0; this.letGo = 1.6; b.vx += (this.host.world.rand() - 0.5) * 18; b.vy -= 10; return; } // the crane drops what it catches
             if (d > spec.r || d < 0.05) return;
             const k = spec.str * (1 - d / spec.r) * h; b.vx += dx / d * k; b.vy += dy / d * k;
             if (spec.grab) { b.vx *= 1 - 5 * h; b.vy *= 1 - 5 * h; }
@@ -314,7 +324,7 @@ export class Device {
     const sp = this.spec as Extract<Spec, { t: 'scoop' }>, b = this.held; if (!b) return;
     this.held = null; this.keep = false; this.cool = 0.9;
     const o = sp.at2 ?? [sp.x, sp.y];
-    this.host.world.release(b, o[0], o[1], sp.out[0] * k, sp.out[1] * k, sp.layer ?? 0); b.z = BALL_R;
+    this.host.world.release(b, o[0], o[1], (sp.layer ? sp.out[0] : feedFlipper(o[0], o[1], sp.out[0], sp.out[1], -this.host.world.gy)) * k + (this.host.world.rand() - 0.5) * 2.4, sp.out[1] * k * (0.94 + this.host.world.rand() * 0.12), sp.layer ?? 0); b.z = BALL_R;
     this.host.coil('eject', sp.x, sp.y);
   }
 

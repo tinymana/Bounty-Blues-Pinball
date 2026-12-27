@@ -34,7 +34,7 @@ export const midnight = B({
   lines: ['Down is a habit, Miss Vale. Let me help you break it.', ['Observe: the subject flails.', 'Would you like up to be left?', 'Fascinating. Do that again, but worse.'], ['My oscillator!', 'That was calibrated!'], 'The experiment continues elsewhere.', 'A negative result is still a result.'],
   start: 'liner', x: { featured: true, chapter: 3 },
   stages: {
-    liner: st('derelict', 'The Laboratory', 1, [hit('panel', 3, 'Trip the breaker panels'), hit(['leftRamp', 'pods'], 5, 'Shut down the experiments', { start: act({ drift: 11 }, { say: 'Gravity is drifting' }) })], 'Reach the bridge', { next: 'scrap', short: 'space', quote: 'Please do not touch the floor. Or the ceiling. They swap.' }),
+    liner: st('derelict', 'The Laboratory', 1, [hit('panel', 2, 'Trip the breaker panels'), hit(['leftRamp', 'pods'], 4, 'Shut down the experiments', { start: act({ drift: 11 }, { say: 'Gravity is drifting' }) })], 'Reach the bridge', { next: 'scrap', short: 'space', quote: 'Please do not touch the floor. Or the ceiling. They swap.' }),
     scrap: st('scrapyard', 'Falling Sideways', 2, [hit('core', 5, 'Vent the dead reactors', { start: act({ drift: 14 }, { magnet: ['magnet', true] }) }), each(['satL', 'satR', 'crane'], 'Knock out his gravity array')], 'Breach the ship hatch', { next: 'space', quote: 'I have turned the crane on. It is very excited.' }),
     space: st('orbit', 'Event Horizon', 3, [hit(['beacon', 'slingshot'], 3, 'Bend his field: beacons and slingshot', { start: act({ drift: 16 }) }), hp({ shield: 2, engineL: 2, engineR: 2 }, 'Collapse the generator ship', ['dash', 'shield'], 9, { start: act({ drift: 12 }) })], 'Fall into the airlock', { ship: 'lab', next: 'board' }),
     board: st('boarding', 'Zero Hour', 4, [hit('console', 3, 'Restore gravity at the consoles', { start: act({ drift: 9 }), done: act({ drift: 0 }, { say: 'Gravity restored' }) }), hit('vault', 3, 'Break the blast door')], 'Escort the doctor to the brig'),
@@ -49,16 +49,16 @@ export const mercury = B({
   start: 'ring', x: { featured: true, chapter: 3 },
   stages: {
     ring: st('freeway', 'Ringway 9', 2, [alt('leftRamp', 'rightRamp', 3, 'Alternate the ramps', 90, { say: 'He is weaving. Weave with him.' }), hit('johnny', 2, 'Trade paint with him', { time: 45, start: act({ speed: ['van', 1.6] }) })], 'Take the spaceport exit', { next: 'desert', short: 'space', quote: 'Oh good. Company.' }),
-    desert: st('train', 'Beat the Train', 2, [alt('leftRamp', 'rightRamp', 3, 'Alternate the canyon ramps', 90), hit('engine', 2, 'Clip the locomotive', { time: 50 })], 'Jump the caboose', { next: 'tunnels' }),
-    tunnels: st('reef', 'Hydroplane', 2, [alt('leftRamp', 'rightRamp', 3, 'Alternate the glass tunnels', 90)], 'Follow him through the hatch', { next: 'space' }),
-    space: st('orbit', 'Terminal Velocity', 3, [alt('leftOrbit', 'rightOrbit', 3, 'Swing around both rings', 80), hp({ engineL: 3, engineR: 3 }, 'Take both engines', ['dash'], 6, { start: act({ speed: ['ship', 1.5] }) })], 'Match speed and dock', { ship: 'racer', next: 'board' }),
+    desert: st('train', 'Beat the Train', 2, [alt('leftRamp', 'rightRamp', 2, 'Alternate the canyon ramps', 80), hit('engine', 2, 'Clip the locomotive', { time: 50 })], 'Jump the caboose', { next: 'tunnels' }),
+    tunnels: st('reef', 'Hydroplane', 2, [alt('leftRamp', 'rightRamp', 2, 'Alternate the glass tunnels', 80)], 'Follow him through the hatch', { next: 'space' }),
+    space: st('orbit', 'Terminal Velocity', 3, [alt('leftOrbit', 'rightOrbit', 2, 'Swing around both rings', 90), hp({ engineL: 2, engineR: 2 }, 'Take both engines', ['dash'], 6, { start: act({ speed: ['ship', 1.5] }) })], 'Match speed and dock', { ship: 'racer', next: 'board' }),
     board: st('boarding', 'Pit Stop', 4, [alt('liftL', 'liftR', 3, 'Alternate the gangways', 90), hit('vault', 3, 'Open the cockpit')], 'Take the keys'),
   },
 });
 
 /** the final contract: every table, then the man himself */
 export const conductor = B({
-  id: 'conductor', name: 'The Conductor', alias: 'Cassius Reed', ep: 'Coda', table: 'sun', d: 5, pay: 1000000, weeks: 6, pace: 0.34, crime: 'Founder of the Orchestra. Everything, everywhere, in time',
+  id: 'conductor', name: 'The Conductor', alias: 'Cassius Reed', ep: 'Coda', table: 'sun', d: 5, pay: 1000000, weeks: 6, pace: 0.24, crime: 'Founder of the Orchestra. Everything, everywhere, in time',
   history: 'Nobody has heard his voice and worked again. He writes his orders as sheet music. He taught you to fly.', last: 'Black Sun, by way of everywhere you have ever been',
   cond: 'Five movements across all five worlds. He rotates armor, closes ramps, launches drones and wrecks the table under you.', cap: 'Alive. You have questions.', opt: ['noDrain', 'combo5', 'score'],
   lines: ['Hello, Nova. You are flat. You were always a little flat.', ['From the top. Slower.', 'I put that bounty on you to keep you moving. You are welcome.', 'Watch my hands, not my face. First thing I ever taught you.', 'Every debt you paid, you paid to me.'], ['Good. GOOD. Again.', 'There she is.', 'You practised.'], 'You rushed the ending. Come back when you can hear it.', 'You came in exactly on the beat. I could not be prouder. Put the cuffs on.'],
@@ -69,8 +69,8 @@ export const conductor = B({
     three: st('scrapyard', 'Third Movement: The Dead', 3, [hit('hulls', 3, 'Strip the hulls', { start: act({ drift: 10 }, { magnet: ['magnet', true] }), done: act({ balls: 2 }) }), hit(['satL', 'satR', 'core'], 8, 'Silence the relays', { start: act({ drift: 0 }) })], 'Breach the hatch', { next: 'four' }),
     four: st('casino', 'Fourth Movement: The Tide', 2, [hit('wheel', 1, 'Bet it all on the wheel', { time: 60 }), hit(['slots', 'chips'], 8, 'Break his bank')], 'Take the VIP door', { next: 'five', quote: 'I taught you never to gamble. Did you listen to any of it?' }),
     five: st('gates', 'Fifth Movement: Black Sun', 3, [hp({ barrier: 5 }, 'Batter the shield ring', ['drones', 'block'], 10), hit('turret', 8, 'Silence the turrets', { start: act({ deploy: 'droneA' }, { deploy: 'droneB' }, { balls: 1 }) })], 'Through the docking core', { next: 'heart' }),
-    heart: st('core', 'Cadenza', 3, [hit('override', 2, 'Throw the overrides upstairs', { say: 'Get up to the control deck.' }), hp({ reactor: 6 }, 'Overload the reactor', ['wreck', 'fire', 'block'], 9)], 'Take the lift to his ship', { next: 'chase', doa: true, quote: 'Mind the reactor, child. It is older than your ship.' }),
-    chase: st('orbit', 'The Last Call', 3, [hp({ shield: 3 }, 'Break his armor', ['shield', 'fire', 'dash'], 8), hp({ engineL: 3, engineR: 3 }, 'Burn both engines', ['fire', 'dash', 'shield', 'wreck'], 8)], 'Board the flagship', { ship: 'cruiser', next: 'coda' }),
+    heart: st('core', 'Cadenza', 3, [hit('override', 1, 'Throw an override upstairs', { say: 'Get up to the control deck.' }), hp({ reactor: 4 }, 'Overload the reactor', ['wreck', 'fire', 'block'], 9)], 'Take the lift to his ship', { next: 'chase', doa: true, quote: 'Mind the reactor, child. It is older than your ship.' }),
+    chase: st('orbit', 'The Last Call', 3, [hp({ shield: 2 }, 'Break his armor', ['shield', 'fire', 'dash'], 8), hp({ engineL: 2, engineR: 2 }, 'Burn both engines', ['fire', 'dash', 'shield', 'wreck'], 8)], 'Board the flagship', { ship: 'cruiser', next: 'coda' }),
     coda: st('boarding', 'Coda', 4, [hit('console', 3, 'Cut the orchestra off', { start: act({ balls: 1 }) }), hit('vault', 3, 'Break the last door', { start: act({ raise: 'vault' }) }), hit('guard', 6, 'Clear the podium')], 'Take the baton'),
   },
 });

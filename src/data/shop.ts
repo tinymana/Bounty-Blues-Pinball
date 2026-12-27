@@ -1,6 +1,6 @@
 export interface Upgrade { id: string; name: string; text: string[]; cost: number[]; cat: 'Table' | 'Ship' | 'Style' }
 export const UPGRADES: Upgrade[] = [
-  { id: 'save', name: 'Ball Saver Relay', cat: 'Table', cost: [4000, 12000, 30000], text: ['Ball save lasts 14 seconds', 'Ball save lasts 18 seconds', 'Ball save lasts 23 seconds'] },
+  { id: 'save', name: 'Ball Saver Relay', cat: 'Table', cost: [4000, 12000, 30000], text: ['Ball save lasts 20 seconds', 'Ball save lasts 25 seconds', 'Ball save lasts 32 seconds'] },
   { id: 'timer', name: 'Long-Range Tracker', cat: 'Table', cost: [5000, 14000, 32000], text: ['Mission timers +15%', 'Mission timers +30%', 'Mission timers +50%'] },
   { id: 'locks', name: 'Capture Clamps', cat: 'Table', cost: [9000, 24000], text: ['Fugitives gain ground 12% slower', 'Fugitives gain ground 25% slower'] },
   { id: 'scanner', name: 'Intelligence Scanner', cat: 'Table', cost: [6000, 16000], text: ['Shows the full route map in a hunt', 'Hidden routes open 40% sooner'] },

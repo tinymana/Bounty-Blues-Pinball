@@ -13,7 +13,7 @@ export const scrapyard: EnvDef = {
     { t: 'rotor', id: 'satEast', x: 4.6, y: 24.8, w: -1.3, look: 'satellite', segs: [{ tag: 'satR', ax: -1.0, ay: 0, bx: 1.0, by: 0, r: 0.2, look: 'satellite' }], lamp: [3.6, 20.8, 72] },
     { t: 'block', id: 'hulkL', look: 'hulk', h: 2.8, anim: 'drop', pts: [[-6.1, 28.6], [-3.6, 29.8], [-3.6, 32.4], [-4.8, 33.6], [-6.1, 32.4]] },
     { t: 'block', id: 'hulkR', look: 'hulk', h: 2.8, anim: 'drop', at: 0.5, pts: [[6.1, 28.6], [6.1, 32.4], [4.8, 33.6], [3.6, 32.4], [3.6, 29.8]] },
-    { t: 'drops', id: 'hulls', a: [-1.9, 27.4], b: [1.9, 27.4], n: 3, look: 'sentry', lamp: [0, 21.4, 90] },
+    { t: 'drops', id: 'hulls', a: [-1.9, 27.0], b: [1.9, 27.8], n: 3, look: 'sentry', lamp: [0, 21.4, 90] },
     { t: 'magnet', id: 'magnet', x: 0, y: 31.0, r: 2.6, str: 150, off: true, grab: true },
     { t: 'lane', id: 'crane', x: 0, y: 31.0, r: 1.0, lamp: [1.7, 23.4, 95] },
     { t: 'prop', id: 'craneArm', x: 5.0, y: 36.2, look: 'crane', s: 1 },

@@ -1,5 +1,6 @@
 import { Ball, TICK } from '../core/physics';
 import { BallContinuityManager } from './BallContinuityManager';
+import { feedFlipper } from './devices';
 import type { PlayfieldManager } from './PlayfieldManager';
 import type { EnvDef } from './types';
 
@@ -55,7 +56,7 @@ export class TransformationController {
     if (this.t >= TRANSFORM_TIME && !this.wait()) {
       this.active = false;
       const e = this.to.entry, c = this.ballCtl.carries.filter(c => c.phase !== 'drop');
-      c.forEach((k, i) => this.ballCtl.drop(k, e.x, e.y - i * 1.2, e.vx * (i % 2 ? -1 : 1), e.vy, e.layer ?? 0));
+      c.forEach((k, i) => this.ballCtl.drop(k, e.x, e.y - i * 1.2, (e.layer ? e.vx : feedFlipper(e.x, e.y, e.vx, e.vy, -(this.to.gravity?.[1] ?? -40))) * (i % 2 ? -1 : 1), e.vy, e.layer ?? 0));
       this.on.end?.(this.to);
       const d = this.done; this.done = undefined; d?.();
     }

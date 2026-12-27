@@ -18,7 +18,7 @@ export const johnny: Bounty = {
     club: {
       env: 'club', title: 'The Jazz Club', phase: 1, quote: 'Somebody buy that woman a drink. Somebody else, lock the doors.',
       steps: [
-        { need: ['juke'], n: 3, text: 'Hit the jukebox for clues', say: 'Hit the jukebox. Somebody here knows his frequency.' },
+        { need: ['juke'], n: 2, text: 'Hit the jukebox for clues', say: 'Hit the jukebox. Somebody here knows his frequency.' },
         { need: ['guards'], n: 3, text: 'Drop the bodyguards', say: 'Bodyguards at the stage. Put them down.', start: [{ raise: 'guards' }] },
       ],
       exitText: 'Shoot the backstage door', next: 'streets', short: 'rooftops', secret: 'tunnel', slip: undefined,
@@ -55,15 +55,15 @@ export const johnny: Bounty = {
     spaceport: {
       env: 'spaceport', title: 'The Spaceport', phase: 3, quote: 'Security! There is a crazy woman on the tarmac!',
       steps: [
-        { need: ['secL', 'secR'], n: 5, text: 'Break port security', say: 'Security on both sides. Clear them out.', done: [{ open: 'hangarL' }, { open: 'hangarR' }, { say: 'Hangar doors opening' }] },
+        { need: ['secL', 'secR'], n: 4, text: 'Break port security', say: 'Security on both sides. Clear them out.', done: [{ open: 'hangarL' }, { open: 'hangarR' }, { say: 'Hangar doors opening' }] },
       ],
       exitText: 'Shoot the launch ramp', next: 'orbit',
     },
     orbit: {
       env: 'orbit', title: 'Orbital Pursuit', phase: 3, doa: true, quote: 'You followed me into SPACE?',
       steps: [
-        { need: ['shield'], n: 0, hp: { shield: 2 }, text: 'Break the shield plate', say: 'Shields first.', boss: { name: 'ship', attacks: ['dash'], every: 9 } },
-        { need: ['engineL', 'engineR'], n: 0, hp: { engineL: 2, engineR: 2 }, text: 'Disable both engines', say: 'Now the engines. Both of them.', boss: { name: 'ship', attacks: ['fire', 'dash', 'shield'], every: 11 }, done: [{ speed: ['ship', 0.15] }] },
+        { need: ['shield'], n: 0, hp: { shield: 1 }, text: 'Break the shield plate', say: 'Shields first.', boss: { name: 'ship', attacks: ['dash'], every: 9 } },
+        { need: ['engineL', 'engineR'], n: 0, hp: { engineL: 1, engineR: 1 }, text: 'Disable both engines', say: 'Now the engines. Both of them.', boss: { name: 'ship', attacks: ['fire', 'dash', 'shield'], every: 11 }, done: [{ speed: ['ship', 0.15] }] },
       ],
       exitText: 'Dock at the airlock', next: 'boarding',
     },

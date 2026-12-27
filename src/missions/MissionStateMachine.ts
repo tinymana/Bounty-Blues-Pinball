@@ -42,7 +42,7 @@ export class MissionStateMachine {
 
   arrived() {
     if (this.state === 'finished' || this.state === 'extraction') return;
-    this.state = 'steps'; this.s.ai.arrive(); if (this.stagesDone) { this.s.save = Math.max(this.s.save, 8); this.s.saveUsed = false; }
+    this.state = 'steps'; this.s.ai.arrive(); if (this.stagesDone) { this.s.save = Math.max(this.s.save, 12); this.s.saveUsed = false; this.s.pf.kick = [this.s.mods.kickback > 0, this.s.mods.kickback > 1]; }
     this.s.emit('music', ({ 1: 'investigation', 2: 'pursuit', 3: 'combat', 4: 'capture', 5: 'extraction' } as const)[this.stage.phase]);
     if (this.stage.quote) this.s.emit('quote', { who: 'fugitive', text: this.stage.quote });
     if (this.s.mods.hidden && this.stage.secretHint) this.s.pf.after(5, () => this.s.emit('quote', { who: 'crew', text: this.stage.secretHint! }));
@@ -129,8 +129,8 @@ export class MissionStateMachine {
   line(kind: 'taunt' | 'hurt') { const l = this.bounty.lines[kind]; return l[Math.floor(this.s.rand() * l.length)]; }
 
   private leave(b: Ball, secret: boolean) {
-    const s = this.s; this.stagesDone++; s.addScore(50000, 0, 26, 'STAGE CLEAR');
-    if (this.stagesDone === 2) { s.ballsLeft++; s.emit('say', { text: 'EXTRA BALL', sub: 'Two stages cleared', big: true, voice: 'Extra ball.' }); }
+    const s = this.s; this.stagesDone++; s.ai.slips = Math.max(0, s.ai.slips - 1); /* a cleared area wins back one slip */ s.addScore(50000, 0, 26, 'STAGE CLEAR');
+    if (s.ballsLeft < 4 && s.mode !== 'endless') { s.ballsLeft++; s.emit('say', { text: 'EXTRA BALL', sub: 'Area cleared', big: true, voice: 'Extra ball.' }); }
     const r = s.routes!.choose(this.stage, s.ai.lead, secret);
     if (r.kind === 'secret') { this.usedSecret = true; this.reward += 0.15; }
     if (r.kind === 'short') { this.usedShort = true; this.reward += 0.1; }

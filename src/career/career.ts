@@ -60,7 +60,7 @@ export const canTake = (c: Career, k: Contract) => c.credits >= costs(c, k).tota
 
 export function mods(c: Career): Mods {
   const m: Mods = { ...BASE_MODS }, u = (k: string) => c.up[k] ?? 0;
-  m.ballSave = [10, 14, 18, 23][u('save')] - (c.hull < 25 ? 3 : 0); m.timer = [1, 1.15, 1.3, 1.5][u('timer')]; m.locks = u('locks'); m.lead = [1, 0.88, 0.75][u('locks')]; m.scanner = u('scanner'); m.pegs = u('pegs'); m.kickback = 1 + u('kick'); m.insurance = u('insure'); m.extraBall = u('extra'); m.reward = [1, 1.08, 1.16, 1.25][u('reward')];
+  m.ballSave = [16, 20, 25, 32][u('save')] - (c.hull < 25 ? 3 : 0); m.timer = [1, 1.15, 1.3, 1.5][u('timer')]; m.locks = u('locks'); m.lead = [1, 0.88, 0.75][u('locks')]; m.scanner = u('scanner'); m.pegs = u('pegs'); m.kickback = 1 + u('kick'); m.insurance = u('insure'); m.extraBall = u('extra'); m.reward = [1, 1.08, 1.16, 1.25][u('reward')];
   for (const id of c.crew) { const k = crewOf(id).mods; if (k.hidden) m.hidden = true; if (k.lead) m.lead *= k.lead; if (k.tilt) m.tilt = k.tilt; if (k.hack) m.hack = k.hack; if (k.drops) m.drops = k.drops; if (k.medic) m.medic = k.medic; if (k.jackpot) m.jackpot = k.jackpot; if (k.salvage) m.salvage = k.salvage; }
   return m;
 }
