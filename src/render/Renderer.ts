@@ -41,9 +41,13 @@ export class Renderer {
     this.buildStatic();
   }
 
+  private lowMat!: THREE.ShaderMaterial; private lows = new Map<string, THREE.CanvasTexture>(); private world = ''; private lowGo = 0;
+  private lowerTex(world: string) { const k = this.imgs['low-' + world]?.naturalWidth ? world : ''; let t = this.lows.get(k); if (!t) { t = new THREE.CanvasTexture(paintLower(this.imgs, k)); t.anisotropy = 4; this.lows.set(k, t); } return t; }
+  /** the art behind the flippers belongs to the machine, so shared chase areas in space leave it alone */
+  private setWorld(e: EnvDef, now: boolean) { if (e.table === 'space' && !now || e.table === this.world && !now) return; this.world = e.table; const u = this.lowMat.uniforms, t = this.lowerTex(e.table); if (now) { u.map.value = u.m2.value = t; u.uX.value = 0; this.lowGo = 0; return; } if (u.map.value === t) return; u.m2.value = t; u.uX.value = 0; this.lowGo = 1; }
   private buildStatic() {
-    const lower = new THREE.CanvasTexture(paintLower(this.imgs)); lower.anisotropy = 4;
-    const low = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, SPLIT - BOT), this.floorMat(lower)); low.rotation.x = -Math.PI / 2; low.position.copy(V((X0 + X1) / 2, (SPLIT + BOT) / 2)); this.scene.add(low);
+    const lm = this.lowMat = this.floorMat(this.lowerTex('')); lm.uniforms.m2 = { value: this.lowerTex('') }; lm.uniforms.uX = { value: 0 }; lm.fragmentShader = lm.fragmentShader.replace('uniform sampler2D map;', 'uniform sampler2D map,m2; uniform float uX;').replace('vec3 c=texture2D(map,u).rgb;', 'vec3 c=mix(texture2D(map,u).rgb,texture2D(m2,u).rgb,smoothstep(0.,1.,uX*1.6-u.x*.6));');
+    const low = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, SPLIT - BOT), lm); low.rotation.x = -Math.PI / 2; low.position.copy(V((X0 + X1) / 2, (SPLIT + BOT) / 2)); this.scene.add(low);
     // the upper floor is a row of slabs that flip like a departures board
     const H = (TOP - SPLIT) / SLABS;
     for (let i = 0; i < SLABS; i++) {
@@ -91,11 +95,11 @@ const cab = new Ink(), body = '#0d1134', lid = '#1b2258', lip = '#d63d1a';
     t = new THREE.CanvasTexture(paintUpper(e, this.imgs)); t.anisotropy = 4; this.texCache.set(e.id, t); return t;
   }
   /** paint the next areas ahead of time so a transformation never drops a frame */
-  preload(e: EnvDef) { const t = this.texture(e); this.r.initTexture(t); }
+  preload(e: EnvDef) { const t = this.texture(e); this.r.initTexture(t); if (e.table !== 'space') this.r.initTexture(this.lowerTex(e.table)); }
 
   attach(s: GameSession) {
     for (const v of this.views.values()) { this.scene.remove(v.group); v.dispose(); } this.views.clear();
-    this.s = s; const pf = s.pf; this.floorTex = this.texture(pf.env); this.nextTex = null;
+    this.s = s; const pf = s.pf; this.floorTex = this.texture(pf.env); this.nextTex = null; this.setWorld(pf.env, true);
     for (const k of this.slabs) { this.setMap(k.a, this.floorTex); this.setMap(k.b, this.floorTex); k.t = 1; k.pivot.rotation.x = 0; }
     (this.backdrop.material as THREE.ShaderMaterial).uniforms.map.value = this.texs[pf.env.art.key + '-s'] ?? this.texs[pf.env.art.key];
     this.buildLamps(pf); this.light = 'normal';
@@ -133,7 +137,7 @@ const cab = new Ink(), body = '#0d1134', lid = '#1b2258', lip = '#d63d1a';
   private lampFor(id: string) { const L = this.s!.lit; if (L.has(id)) return L.get(id)!; return 0; }
 
   /** called by the game when a transformation starts */
-  transform(to: EnvDef) { this.nextTex = this.texture(to); for (const k of this.slabs) { this.setMap(k.b, this.nextTex); k.t = 0; } this.cine = 1; }
+  transform(to: EnvDef) { this.nextTex = this.texture(to); for (const k of this.slabs) { this.setMap(k.b, this.nextTex); k.t = 0; } this.cine = 1; this.setWorld(to, false); }
   private endTransform() { if (!this.nextTex) return; this.floorTex = this.nextTex; this.nextTex = null; for (const k of this.slabs) { this.setMap(k.a, this.floorTex); k.t = 1; k.pivot.rotation.x = 0; k.pivot.position.y = -0.12; } }
 
   setLight(l: SessionLight) { this.light = l; }
@@ -229,6 +233,7 @@ const cab = new Ink(), body = '#0d1134', lid = '#1b2258', lip = '#d63d1a';
       c.needsUpdate = true;
     }
     this.updateLabels(dt, !!s.trans.active);
+    if (this.lowGo && s.trans.t > 0.9) { const u = this.lowMat.uniforms; u.uX.value = Math.min(1, u.uX.value + dt * 0.9); if (u.uX.value >= 1) { u.map.value = u.m2.value; u.uX.value = 0; this.lowGo = 0; } }
     // general illumination
     const giT = this.light === 'blues' ? 0.18 : this.light === 'midnight' ? 0.72 + 0.28 * Math.sin(this.time * 7) : pf.tilted ? 0.05 : s.trans.active ? 0.6 : 1; this.gi += (giT - this.gi) * Math.min(1, dt * 4); SHARED.uGi.value = this.gi;
     const T = this.light === 'midnight' ? [0.86, 0.86, 1.18] : this.light === 'wanted' ? [1.12, 0.82, 0.82] : this.light === 'blues' ? [0.8, 0.9, 1.25] : [1, 1, 1]; this.tint.lerp(new THREE.Vector3(...(T as [number, number, number])), Math.min(1, dt * 3)); SHARED.uTint.value.copy(this.tint); SHARED.uFlashAll.value = Math.max(0, SHARED.uFlashAll.value - dt * 3);

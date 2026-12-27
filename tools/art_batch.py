@@ -23,8 +23,9 @@ def save(im, name, q=84): im.save(f'{O}/{name}.webp', quality=q, method=6); prin
 for f in sorted(glob.glob(f'{U}/**/*.png', recursive=True)):
     k = os.path.basename(f)[:-4]
     if k.startswith('pf-'): save(Image.open(f).convert('RGB').resize((1008, 1325), Image.LANCZOS), k, 82)
+    elif k.startswith('low-'): save(Image.open(f).convert('RGB').resize((1152, 768), Image.LANCZOS), k, 82)
     elif k.startswith('m-'):
-        im = Image.fromarray(cut(f, 16, 90 if k in ('m-van', 'm-pirate', 'm-building', 'm-guard') else 0)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()); im.thumbnail((512, 512), Image.LANCZOS)
+        im = Image.fromarray(cut(f, 16, 90 if k in ('m-van', 'm-pirate', 'm-building', 'm-guard', 'm-watertank', 'm-sentry', 'm-submarine', 'm-yacht') else 0)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()); im.thumbnail((512, 512), Image.LANCZOS)
         p = Image.new('RGBA', (512, 512), (5, 6, 15, 0)); p.paste(im, ((512 - im.width) // 2, 512 - im.height)); print(k, 'aspect', round(im.width / im.height, 3)); save(p, k, 88)
     elif k.startswith('face-'):
         im = Image.fromarray(cut(f, 26, 120 if k in ('face-undertaker', 'face-ruby') else 0)); save(im.resize((640, round(640 * im.height / im.width)), Image.LANCZOS), k, 86)

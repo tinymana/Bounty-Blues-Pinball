@@ -121,14 +121,16 @@ function cabinet(b: Brush, top: boolean) {
   g.save(); g.beginPath(); g.rect(0, 0, g.canvas.width, b.Y(ARCH.y)); g.moveTo(b.X(ARCH.x + ARCH.r + 0.05), b.Y(ARCH.y)); g.arc(b.X(ARCH.x), b.Y(ARCH.y), (ARCH.r + 0.05) * PX, 0, Math.PI, true); g.closePath(); g.fillStyle = 'rgba(7,9,32,.8)'; g.fill('evenodd'); g.restore();
 }
 
+/** where Nova's face sits across each wide painting, and how much of its width to show, so she lands between the slingshots */
+const LOW_CROP: Record<string, [number, number]> = { blue: [0.69, 0.72], yard: [0.77, 0.6] };
 /** The lower third is the same on every table: Nova, the slings, the flippers. */
-export function paintLower(imgs: Imgs): HTMLCanvasElement {
+export function paintLower(imgs: Imgs, world = ''): HTMLCanvasElement {
   const c = mk((X1 - X0) * PX, Math.round((SPLIT - BOT) * PX)), g = c.getContext('2d')!, b = new Brush(g, SPLIT);
   g.fillStyle = '#10143c'; g.fillRect(0, 0, c.width, c.height);
-  const img = imgs.title;
+  const own = imgs['low-' + world], img = own?.naturalWidth ? own : imgs.title;
   if (img?.naturalWidth) {
     // Nova fills the space above the flippers
-    const sw = 800, sh = sw * (13.2 * PX) / ((X1 - X0) * PX); g.drawImage(img, 872, 0, sw, sh, 0, 0, c.width, 13.2 * PX);
+    const sw = 800, sh = sw * (13.2 * PX) / ((X1 - X0) * PX); if (img === own) { const [fx, w] = LOW_CROP[world] ?? [0.7, 0.72], W = img.naturalWidth, sw = w * W, sx = Math.max(0, Math.min(W - sw, fx * W - 0.54 * sw)); g.drawImage(img, sx, 0, sw, sw * (13.2 * PX) / c.width, 0, 0, c.width, 13.2 * PX); } else g.drawImage(img, 872, 0, sw, sh, 0, 0, c.width, 13.2 * PX);
     const gr = g.createLinearGradient(0, 6.5 * PX, 0, 13 * PX); gr.addColorStop(0, 'rgba(16,20,60,0)'); gr.addColorStop(1, 'rgba(16,20,60,1)'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = 'rgba(12,14,46,.2)'; g.fillRect(0, 0, c.width, c.height);
   }
