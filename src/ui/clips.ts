@@ -21,13 +21,16 @@ export function roll(v: HTMLVideoElement | null, rate = 1) {
   go();
 }
 
-/** One full-screen shot, over in a breath; a tap or any key moves on. Stills get a camera push, an impact and a flash. */
-export function cutaway(key: string, o: { ms?: number; rate?: number; sfx?: string; hit?: number } = {}): Promise<void> {
+/** a beat inside a shot: a sound, and optionally a jolt with its lettering */
+export interface Beat { t: number; snd: string; jolt?: boolean }
+/** One full-screen shot, over in a breath; a tap or any key moves on. Beats are timed from the first moving frame. Stills get a camera push instead. */
+export function cutaway(key: string, o: { ms?: number; rate?: number; sfx?: string; beats?: Beat[] } = {}): Promise<void> {
   return new Promise(done => {
     const clip = moving(key), ms = o.ms ?? 1900, c = el(`<div class="cutaway ${clip ? '' : 'still'}" role="button" tabindex="0" aria-label="Continue" style="--ms:${ms}ms"><div class="shot" style="background-image:url(${art(key)})"></div>${clip ? clipTag(key, 'shot') : ''}<div class="fl"></div>${o.sfx ? `<div class="sfx">${o.sfx}</div>` : ''}</div>`);
-    let over = false; const end = (e?: Event) => { e?.stopPropagation(); if (over) return; over = true; removeEventListener('keydown', end, true); c.classList.add('out'); setTimeout(() => c.remove(), 180); done(); };
-    document.body.append(c); c.addEventListener('pointerdown', end); addEventListener('keydown', end, true); setTimeout(end, ms);
-    if (clip) { const v = c.querySelector('video'); roll(v, o.rate); v?.addEventListener('ended', () => end()); }
-    if (o.hit) setTimeout(() => { if (!over) { c.classList.add('hit'); audio.play('boom', 0.9); } }, o.hit);
+    let over = false, started = false; const timers: number[] = [], at = (t: number, f: () => void) => timers.push(window.setTimeout(f, t));
+    const end = (e?: Event) => { e?.stopPropagation(); if (over) return; over = true; timers.forEach(clearTimeout); removeEventListener('keydown', end, true); c.classList.add('out'); setTimeout(() => c.remove(), 180); done(); };
+    const begin = () => { if (started || over) return; started = true; at(ms, end); for (const b of o.beats ?? []) at(b.t, () => { audio.play(b.snd, 0.9); if (b.jolt) c.classList.add('hit'); }); };
+    document.body.append(c); c.addEventListener('pointerdown', end); addEventListener('keydown', end, true);
+    if (clip) { const v = c.querySelector('video')!; v.addEventListener('playing', begin, { once: true }); v.addEventListener('ended', () => end()); roll(v, o.rate); setTimeout(begin, 900); } else begin();
   });
 }
