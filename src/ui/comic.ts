@@ -19,7 +19,7 @@ function panel(p: Panel, i: number, b?: Bounty): string {
 /** Comic pages: panels slam in one at a time, a tap hurries them along, Skip ends the scene. */
 export function playComic(root: HTMLElement, panels: Panel[], perPage = 3, b?: Bounty): Promise<void> {
   return new Promise(done => {
-    const land = innerWidth > innerHeight; const n = land ? 2 : perPage; let page = 0, shown = 0, timer = 0;
+    const land = innerWidth > innerHeight; const n = land ? 2 : innerHeight < 640 ? Math.min(2, perPage) : perPage; let page = 0, shown = 0, timer = 0;
     const box = el('<div class="comic" role="button" tabindex="0" aria-label="Next panel"></div>'); root.append(box);
     const end = () => { clearTimeout(timer); removeEventListener('keydown', key, true); box.remove(); done(); };
     const draw = () => { const ps = panels.slice(page * n, page * n + n); box.style.gridTemplateRows = land ? '1fr' : ps.map((_, i) => (i === page % 2 ? '1.25fr' : '1fr')).join(' '); box.style.gridTemplateColumns = land ? `repeat(${ps.length},1fr)` : '1fr'; box.innerHTML = ps.map((p, i) => panel(p, i + page, b)).join('') + '<button class="skip">Skip</button>'; box.querySelector('.skip')!.addEventListener('click', e => { e.stopPropagation(); end(); }); shown = 0; next(); };

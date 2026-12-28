@@ -36,7 +36,8 @@ export class Game {
 
   resize() {
     const w = innerWidth, h = innerHeight, land = w / h > 0.9, d = Math.min(devicePixelRatio || 1, this.settings?.quality === 'low' ? 1.25 : 2);
-    const sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--satpx')) || 0; const px = land ? 0 : 150 + sat; document.documentElement.style.setProperty('--hudh', px + 'px'); this.R.hudTop = land ? 0.01 : px / h; this.R.hudBottom = 0.004; this.R.resize(w, h, d);
+    const sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--satpx')) || 0; const px = land ? 0 : (h < 640 ? 92 : 150) + sat; // a browser's own bars can leave a phone very short: slim the readouts, keep the table big
+    document.documentElement.style.setProperty('--hudh', px + 'px'); this.R.hudTop = land ? 0.01 : px / h; this.R.hudBottom = 0.004; this.R.resize(w, h, d);
   }
 
   play(st: Start): Promise<Done> {
