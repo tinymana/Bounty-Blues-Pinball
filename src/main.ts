@@ -30,7 +30,7 @@ const modal = (html: string) => new Promise<string>(r => { const m = el(`<div cl
 // ---------- title ----------
 function title() {
   const port = innerWidth / innerHeight < 1.05; audio.music('title');
-  ui.innerHTML = `<div id="title"><div class="art" style="background-image:url(${art(port ? 'title-p' : 'title')});${port ? 'background-position:45% 0' : ''}"></div><canvas></canvas>${port ? `<img class="logo" src="${art('logo')}" alt="Bounty Blues Pinball">` : ''}<div class="start"><button class="press" data-a="start">Press start</button><span class="studio">Tiny Mana Studios</span></div></div>`;
+  ui.innerHTML = `<div id="title"><div class="art" style="background-image:url(${art(port ? 'title-p' : 'title')});${port ? 'background-position:45% 0' : ''}"></div><canvas></canvas>${port ? `<img class="logo" src="${art('logo')}" alt="Bounty Blues Pinball">` : ''}<div class="start"><button class="press" data-a="start">Press start</button><img class="studio" src="${art('tinymana')}" alt="Tiny Mana Studios" width="600" height="154"></div></div>`;
   $<HTMLButtonElement>('.press').focus(); const cv = $<HTMLCanvasElement>('#title canvas'), g = cv.getContext('2d')!; const W = (cv.width = innerWidth), H = (cv.height = innerHeight); const st = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.5, p: Math.random() * 6, s: 0.6 + Math.random() * 1.6 }));
   const loop = (t: number) => {
     if (!cv.isConnected) return; requestAnimationFrame(loop); g.clearRect(0, 0, W, H); const q = t / 1000;
@@ -148,7 +148,7 @@ const loadWorlds = (ws: string[]) => Promise.all([...new Set(ws.flatMap(w => WOR
 /** holds the start of a run until its tables are painted; says so if that takes a moment, and never waits forever on a bad connection */
 async function needArt(envs: string[]) {
   const ws = [...new Set(envs.map(e => ENVS[e]?.table).filter(Boolean))]; let done = false; const p = loadWorlds(ws).then(() => { done = true; }); await Promise.race([p, wait(60)]); if (done) return;
-  const o = el('<div class="loadart" role="status">Painting the table</div>'); document.body.append(o); await Promise.race([p, wait(15000)]); o.remove();
+  const o = el('<div class="loadart" role="status"><img src="' + art('tinymana') + '" alt="">Painting the table</div>'); document.body.append(o); await Promise.race([p, wait(15000)]); o.remove();
 }
 
 // ---------- boot ----------

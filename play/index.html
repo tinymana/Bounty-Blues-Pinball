@@ -7,10 +7,10 @@
 <meta name="description" content="A pinball RPG where the table rebuilds itself mid-chase.">
 <meta name="theme-color" content="#101538"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bounty Blues">
 <link rel="icon" href="../art/icon.png"><link rel="apple-touch-icon" href="../art/icon.png">
-<style>html,body{margin:0;background:#101538;color:#fbe8c0}#ld{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:18px;background:#101538;font:italic 800 24px system-ui}#ld div{width:220px;height:12px;background:#27306f}#ldb{display:block;height:100%;width:0;background:#ffd23f;transition:width .2s}</style>
+<style>html,body{margin:0;background:#101538;color:#fbe8c0}#ld{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:18px;background:#101538;font:italic 800 24px system-ui}#ld img{width:min(74vw,360px);height:auto;margin-bottom:26px}#ld div{width:220px;height:12px;background:#27306f}#ldb{display:block;height:100%;width:0;background:#ffd23f;transition:width .2s}</style>
 </head>
 <body>
 <div id="app"><canvas id="gl"></canvas><div id="hud"></div><div id="fx"></div><div id="ui"></div></div><div class="grain" aria-hidden="true"></div>
-<div id="ld">Warming up the band<div><i id="ldb"></i></div></div>
+<div id="ld"><img src="../art/tinymana.webp" alt="Tiny Mana Studios" width="600" height="154" fetchpriority="high">Warming up the band<div><i id="ldb"></i></div></div>
 <script type="module" src="../src/main.ts"></script>
 </body></html>
