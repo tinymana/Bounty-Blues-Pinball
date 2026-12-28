@@ -26,8 +26,11 @@ for f in sorted(glob.glob(f'{U}/**/*.png', recursive=True)):
     elif k.startswith('room-'): save(Image.open(f).convert('RGB').resize((840, 630), Image.LANCZOS), k, 80)
     elif k.startswith('cut-'): save(Image.open(f).convert('RGB').resize((1160, 870), Image.LANCZOS), k, 80)
     elif k.startswith('low-'): save(Image.open(f).convert('RGB').resize((1152, 768), Image.LANCZOS), k, 82)
+    elif k == 'm-barrier': im = Image.open(f).convert('RGB'); save(im.resize((512, 512), Image.LANCZOS), k, 84)
+    elif k in ('m-shieldplate', 'm-satellite', 'm-radar', 'm-target'):  # panels: trimmed tight, the game reads their shape from the file
+        im = Image.fromarray(cut(f, 16, 90)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()); im.thumbnail((512, 512), Image.LANCZOS); save(im, k, 88)
     elif k.startswith('m-'):
-        im = Image.fromarray(cut(f, 16, 90 if k in ('m-van', 'm-pirate', 'm-building', 'm-guard', 'm-watertank', 'm-sentry', 'm-submarine', 'm-yacht', 'm-convoy', 'm-freight', 'm-saloon', 'm-deckhand', 'm-reactor', 'm-turret', 'm-crane', 'm-drone', 'm-vent') else 0)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()); im.thumbnail((512, 512), Image.LANCZOS)
+        im = Image.fromarray(cut(f, 16, 90 if k in ('m-van', 'm-pirate', 'm-building', 'm-guard', 'm-watertank', 'm-sentry', 'm-submarine', 'm-yacht', 'm-convoy', 'm-freight', 'm-saloon', 'm-deckhand', 'm-reactor', 'm-turret', 'm-crane', 'm-drone', 'm-vent', 'm-barricade', 'm-beacon', 'm-cannon', 'm-coral', 'm-cruiser', 'm-cryomachine', 'm-hearse', 'm-labship', 'm-lamp', 'm-lantern', 'm-neonsign', 'm-racer', 'm-subway') else 0)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()); im.thumbnail((512, 512), Image.LANCZOS)
         p = Image.new('RGBA', (512, 512), (5, 6, 15, 0)); p.paste(im, ((512 - im.width) // 2, 512 - im.height)); print(k, 'aspect', round(im.width / im.height, 3)); save(p, k, 88)
     elif k == 'ship-wall': im = Image.open(f).convert('RGB'); save(im.resize((800, round(800 * im.height / im.width)), Image.LANCZOS), k, 80)
     elif k == 'ship-exterior': q = cut(f, 9, 40); lab, n = nd.label(nd.binary_dilation(q[..., 3] > 60, iterations=3)); q[lab != 1 + np.argmax(np.bincount(lab.ravel())[1:]), 3] = 0; im = Image.fromarray(q); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()); save(im.resize((1160, round(1160 * im.height / im.width)), Image.LANCZOS), k, 86)
