@@ -44,7 +44,7 @@ export function dossier(b: Bounty, o: { back: string; go: string; label: string;
 ${o.note ? `<p class="card">${esc(o.note)}</p>` : ''}${o.intel && !o.intel.bought ? `<button class="btn alt" data-a="intel:${o.intel.key}">Buy intelligence, ${money(o.intel.cost)}</button>` : ''}<button class="btn" data-a="${o.go}" ${o.disabled ? 'disabled' : ''}>${o.label}</button></div></div></div>`;
 }
 
-const stat = (c: Career) => `<div class="stat"><div><span>Credits</span><b class="yel">${money(c.credits)}</b></div><div><span>Debt</span><b class="org">${c.debt ? (c.debt / 1e6).toFixed(2) + 'M' : 'Paid'}</b></div><div><span>Hull</span><b>${Math.round(c.hull)}%</b></div><div><span>Week</span><b>${c.week}</b></div><button class="pbtn" style="height:44px" data-a="hubmenu" aria-label="Menu"><i></i></button></div>`;
+const stat = (c: Career) => `<div class="stat"><div><span>Credits</span><b class="yel">${money(c.credits)}</b></div><div><span>Debt</span><b class="org">${c.debt ? (c.debt / 1e6).toFixed(2) + 'M' : 'Paid'}</b></div><div><span>Hull</span><b class="${c.hull < 40 ? 'org' : ''}">${Math.round(c.hull)}%</b></div><div><span>Week</span><b>${c.week}</b></div><button class="pbtn" style="height:44px" data-a="hubmenu" aria-label="Menu"><i></i></button></div>`;
 export function hub(c: Career) {
   const ch = CHAPTERS[c.chapter], goal = !ch ? 'Fly free. Take what work you like.' : c.rep < ch.rep ? `Build your name: ${c.rep} of ${ch.rep} reputation` : ch.goal;
   return `<div class="screen hub">${stat(c)}<div class="goal">${esc(goal)}</div>${shipSvg(c.planet, c.crew, c.contracts.filter(k => !c.seen.includes(k.key)).length, c.hull, c.contracts.map(contractBounty).map(b => faceOf(b).img?.slice(5) ?? '').filter(Boolean).slice(0, 3))}</div>`;

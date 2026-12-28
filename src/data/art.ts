@@ -19,4 +19,4 @@ export const SCENE_ART = ['intro-1', 'intro-2', 'intro-3', 'ch2-1', 'ch2-2', 'ch
 export const CLIPS = new Set<string>([...SCENE_ART, 'clip-transform', 'clip-title', 'clip-captured', 'clip-boarding']);
 /** a painted arrest for each headline fugitive, by bounty id */
 export const GOT: Record<string, string> = Object.fromEntries(['johnny', 'ruby', 'undertaker', 'midnight', 'mercury', 'conductor'].map(k => [k, 'cut-got-' + k]));
-export const PLANETS = ['neon', 'dust', 'yard', 'blue', 'sun'].map(k => 'planet-' + k);
+export const PLANETS = ['neon', 'dust', 'yard', 'blue', 'sun'].map(k => 'planet-' + k).concat('ship-sky', 'ship-lastcall');
