@@ -15,7 +15,8 @@ import { CHAPTERS, REACT, SCENES } from './data/story';
 import { BASE_MODS, Mods } from './missions/GameSession';
 import type { Bounty } from './missions/types';
 import { Done, Game } from './ui/Game';
-import { episodeCard, playComic, preloadClips } from './ui/comic';
+import { episodeCard, playComic } from './ui/comic';
+import { calm, clipTag, cutaway, preloadClips, roll } from './ui/clips';
 import { $, art, el, esc, wait } from './ui/dom';
 import * as S from './ui/screens';
 import { grainTile } from './render/floor';
@@ -28,9 +29,16 @@ const c = () => save.career!;
 const modal = (html: string) => new Promise<string>(r => { const m = el(`<div class="modal"><div>${html}</div></div>`); ($('#ui').querySelector('.screen') ? ui : document.body).append(m); m.querySelector<HTMLElement>('button')?.focus(); m.addEventListener('click', e => { const b = (e.target as HTMLElement).closest('[data-m]') as HTMLElement | null; if (b) { audio.play('ui'); const v = b.dataset.m!, i = m.querySelector<HTMLInputElement | HTMLTextAreaElement>('input,textarea')?.value ?? ''; m.remove(); r(v === 'text' ? i : v); } }); });
 
 // ---------- title ----------
+/** leave the phone alone and the title starts showing scenes from the story, arcade style */
+function attract() {
+  const box = $('#title .art'), reel = ['cut-intro-1', 'cut-ch4-2', 'cut-intro-3']; let n = 0;
+  const next = () => { if (!box.isConnected) return; const k = reel[n++ % reel.length]; box.insertAdjacentHTML('beforeend', clipTag(k, 'reel')); const v = box.lastElementChild as HTMLVideoElement; roll(v); v.addEventListener('ended', () => { v.classList.remove('go'); setTimeout(() => v.remove(), 900); setTimeout(next, 7000); }); v.addEventListener('error', () => setTimeout(() => { if (!v.isConnected) setTimeout(next, 7000); }, 5000)); };
+  setTimeout(next, 6000);
+}
 function title() {
   const port = innerWidth / innerHeight < 1.05; audio.music('title');
   ui.innerHTML = `<div id="title"><div class="art" style="background-image:url(${art(port ? 'title-p' : 'title')});${port ? 'background-position:45% 0' : ''}"></div><canvas></canvas>${port ? `<img class="logo" src="${art('logo')}" alt="Bounty Blues Pinball">` : ''}<div class="start"><button class="press" data-a="start">Press start</button><img class="studio" src="${art('tinymana')}" alt="Tiny Mana Studios" width="600" height="154"></div></div>`;
+  if (port && !calm()) attract();
   $<HTMLButtonElement>('.press').focus(); const cv = $<HTMLCanvasElement>('#title canvas'), g = cv.getContext('2d')!; const W = (cv.width = innerWidth), H = (cv.height = innerHeight); const st = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.5, p: Math.random() * 6, s: 0.6 + Math.random() * 1.6 }));
   const loop = (t: number) => {
     if (!cv.isConnected) return; requestAnimationFrame(loop); g.clearRect(0, 0, W, H); const q = t / 1000;
@@ -41,13 +49,15 @@ function title() {
 }
 
 // ---------- hunts ----------
-let track = 1;
+let track = 1, built = false;
 async function hunt(b: Bounty, mods: Mods, o: { rival?: (typeof RIVALS)[number] | null; seed?: number; mode?: 'contract' | 'endless'; keep?: number; intro?: boolean } = {}): Promise<Done> {
   ui.innerHTML = ''; await firstTime(); audio.music('travel'); const key = S.ART_OF[b.table] ?? 'freeway';
   if (o.intro !== false) {
     await episodeCard(document.body, b, track++, key);
     await playComic(document.body, [{ art: key, focus: [0.35, 0.4, 1.25], text: b.last + '.', caption: true }, { text: b.lines.intro, who: b.name, face: '__b' }, { art: 'club', focus: [0.27, 0.35, 1.7], nova: 'happy', who: 'Nova', text: NOVA[(track + b.name.length) % NOVA.length] }], 3, b);
   }
+  // the first Neon District table of a sitting builds itself on screen
+  if (!built && ENVS[b.stages[b.start].env]?.table === 'neon') { built = true; audio.play('transform', 0.8); await cutaway('clip-transform', { ms: 2700, rate: 1.6 }); }
   await needArt(Object.values(b.stages).map(x => x.env));
   const ch = game.play({ mode: o.mode ?? 'contract', bounty: structuredClone(b), mods, rival: o.rival ?? null, seed: o.seed, ball: save.career?.ball, flip: save.career?.flip, keepScore: o.keep }); game.wireImpacts(); devPanel(); return ch;
 }
@@ -161,6 +171,6 @@ async function boot() {
   void CHAPTERS;
   // the rest arrives in the order it will be needed: the first hunt, faces, then the other worlds
   const warm = (ks: string[]) => Promise.all(ks.map(k => new Promise<void>(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = art(k); })));
-  void (async () => { await warm(SCENE_ART.slice(0, 3)); if (!save.career) preloadClips(SCENES.intro.panels); for (const w of ['neon', 'space']) await loadWorlds([w]); await warm([...ROOMS, ...PLANETS]); await warm(FACES_PAINTED); await warm([...Object.values(GOT), ...SCENE_ART.slice(3)]); for (const w of ['blue', 'yard', 'dust', 'sun']) await loadWorlds([w]); if (save.career) preloadClips(SCENES[CHAPTERS[save.career.chapter]?.next ?? 'end'].panels); })();
+  void (async () => { await warm(SCENE_ART.slice(0, 3)); if (!save.career) preloadClips(SCENES.intro.panels.map(p => p.cut)); for (const w of ['neon', 'space']) await loadWorlds([w]); preloadClips(['clip-transform']); await warm(['clip-transform', 'clip-boarding']); await warm([...ROOMS, ...PLANETS]); await warm(FACES_PAINTED); await warm([...Object.values(GOT), ...SCENE_ART.slice(3)]); for (const w of ['blue', 'yard', 'dust', 'sun']) await loadWorlds([w]); if (save.career) preloadClips(SCENES[CHAPTERS[save.career.chapter]?.next ?? 'end'].panels.map(p => p.cut)); })();
 }
 void boot();

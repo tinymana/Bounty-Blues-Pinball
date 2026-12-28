@@ -81,3 +81,9 @@ table{width:100%;border-collapse:collapse;font-size:19px}td{padding:7px 4px;bord
 @media (min-aspect-ratio:9/10){.shout.sm{top:3%}}
 
 .loadart img{width:min(64vw,300px);height:auto}.loadart{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:34px;background:var(--ink);font:italic 800 26px 'Barlow Condensed',system-ui;color:var(--yellow)}
+
+#title .reel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 0;opacity:0;transition:opacity .8s}#title .reel.go{opacity:1}
+.cutaway{position:fixed;inset:0;z-index:70;background:var(--ink);overflow:hidden;cursor:pointer;touch-action:none;transition:opacity .16s}.cutaway.out{opacity:0;pointer-events:none}.cutaway .shot{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:50% 50%;object-fit:cover}.cutaway video.shot{opacity:0}.cutaway video.shot.go{opacity:1}
+.cutaway.still .shot{animation:push var(--ms) cubic-bezier(.3,0,.2,1) both}@keyframes push{from{transform:scale(1.35) translate(7%,2%)}42%{transform:scale(1.12) translate(-2%,0)}to{transform:scale(1.04)}}.cutaway .fl{position:absolute;inset:0;background:#fff1cf;opacity:0}.cutaway .sfx{opacity:0;top:16%;right:auto;left:7%}.cutaway.hit .fl{animation:fl .45s ease-out}.cutaway.hit .sfx{opacity:1}.cutaway.hit{animation:jolt .4s linear}@keyframes fl{from{opacity:.95}}@keyframes jolt{15%{transform:translate(-14px,9px)}35%{transform:translate(11px,-8px)}55%{transform:translate(-7px,-5px)}75%{transform:translate(4px,4px)}}
+@media(min-aspect-ratio:1/1){.cutaway .shot{background-size:contain;background-repeat:no-repeat;object-fit:contain}}
+@media (prefers-reduced-motion:reduce){.cutaway,.cutaway .shot,.cutaway .fl{animation:none!important}}

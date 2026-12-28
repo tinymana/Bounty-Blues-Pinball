@@ -1,12 +1,12 @@
 /** Painted art supplied in batches, grouped by the world that needs it so a phone only waits for what it is about to play. */
 const pf = (a: string) => a.split(' ').map(k => 'pf-' + k), m = (a: string) => a.split(' ').map(k => 'm-' + k);
 export const WORLD_ART: Record<string, string[]> = {
-  neon: ['club', 'club-s', 'freeway', 'freeway-s', 'skyline-s', ...pf('club streets rooftops tunnel freeway spaceport'), ...m('stage jukebox van bumper-neon building guard police car shuttle sentry watertank')],
+  neon: ['club', 'club-s', 'freeway', 'freeway-s', 'skyline-s', ...pf('club streets rooftops tunnel freeway spaceport'), ...m('stage jukebox van bumper-neon building guard police car shuttle sentry watertank vent')],
   space: ['orbit-s', 'boarding', 'boarding-s', ...pf('orbit boarding'), ...m('pirate asteroid deckhand')],
   blue: ['club-s', 'orbit-s', 'low-blue', ...pf('casino marina reef'), ...m('roulette bumper-blue slots yacht submarine guard')],
-  yard: ['orbit-s', 'boarding-s', 'low-yard', ...pf('scrapyard derelict'), ...m('bumper-yard wreck')],
+  yard: ['orbit-s', 'boarding-s', 'low-yard', ...pf('scrapyard derelict'), ...m('bumper-yard wreck crane cryopod')],
   dust: ['orbit-s', 'boarding-s', 'freeway-s', 'low-dust', ...pf('colony mine train'), ...m('cactus saloon mesa convoy freight bumper-dust asteroid')],
-  sun: ['orbit-s', 'boarding-s', 'low-sun', ...pf('gates core'), ...m('turret reactor bumper-sun')],
+  sun: ['orbit-s', 'boarding-s', 'low-sun', ...pf('gates core'), ...m('turret reactor bumper-sun drone')],
 };
 /** the title screen and the cabinet itself; everything else streams in behind the menus */
 export const BOOT = ['title', 'title-p', 'logo', 'ball', 'orbit', 'skyline', 'nova-cool'];
@@ -16,7 +16,7 @@ export const PAINTED = [...new Set(Object.values(WORLD_ART).flat())];
 export const ROOMS = ['window', 'cockpit', 'tv', 'computer', 'kitchen', 'comms', 'garage', 'cabin'].map(k => 'room-' + k);
 export const SCENE_ART = ['intro-1', 'intro-2', 'intro-3', 'ch2-1', 'ch2-2', 'ch3-1', 'ch4-1', 'ch4-2', 'ch5-1', 'end-1', 'end-2', 'end-3'].map(k => 'cut-' + k);
 /** scenes that have an animated version in public/art/<key>.mp4; the still is its first frame */
-export const CLIPS = new Set<string>(SCENE_ART);
+export const CLIPS = new Set<string>([...SCENE_ART, 'clip-transform']);
 /** a painted arrest for each headline fugitive, by bounty id */
 export const GOT: Record<string, string> = Object.fromEntries(['johnny', 'ruby', 'undertaker', 'midnight', 'mercury', 'conductor'].map(k => [k, 'cut-got-' + k]));
 export const PLANETS = ['neon', 'dust', 'yard', 'blue', 'sun'].map(k => 'planet-' + k);

@@ -39,7 +39,7 @@ export const derelict: EnvDef = {
     { t: 'target', id: 'panel', x: 3.6, y: 26.0, ang: 240, w: 1.4, lamp: [2.8, 21.6, 78] }, { t: 'target', id: 'panel', x: 5.5, y: 24.9, ang: 240, w: 1.4, lamp: [4.6, 20.6, 72] },
     { t: 'block', id: 'machine', look: 'machine', h: 2.2, anim: 'rise', pts: [[3.3, 26.7], [6.15, 25.05], [6.2, 28.6], [4.8, 30.2], [3.3, 29.0]] },
     { t: 'scoop', id: 'coffin', x: 6.5, y: 32.4, r: 0.75, out: [-14, -8], closed: true, look: 'trapdoor', lamp: [4.9, 32.4, 5] },
-    { t: 'bumper', id: 'pods', x: -4.6, y: 35.2, r: 0.95, look: 'pod' }, { t: 'bumper', id: 'pods', x: 3.0, y: 34.0, r: 0.95, look: 'pod' }, { t: 'bumper', id: 'pods', x: 4.2, y: 37.6, r: 0.95, look: 'pod' },
+    { t: 'bumper', id: 'pods', x: -4.6, y: 35.2, r: 0.95, look: 'cryopod' }, { t: 'bumper', id: 'pods', x: 3.0, y: 34.0, r: 0.95, look: 'cryopod' }, { t: 'bumper', id: 'pods', x: 4.2, y: 37.6, r: 0.95, look: 'cryopod' },
   ],
 };
 void homeR;
