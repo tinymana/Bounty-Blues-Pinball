@@ -21,7 +21,7 @@ import { $, art, el, esc, wait } from './ui/dom';
 import * as S from './ui/screens';
 import { grainTile } from './render/floor';
 
-const save: Save = load(); const ui = $('#ui'); let game: Game; let imgs: Record<string, HTMLImageElement> = {};
+const save: Save = load(); if (save.career) C.dealFaces(save.career); const ui = $('#ui'); let game: Game; let imgs: Record<string, HTMLImageElement> = {};
 const persist = () => store(save); const today = () => new Date().toISOString().slice(0, 10);
 const show = (html: string, keep = false) => { const y = keep ? $('.screen', ui)?.scrollTop ?? 0 : 0; ui.innerHTML = html; const s = $('.screen', ui); if (s && y) s.scrollTop = y; if (!keep) (ui.querySelector<HTMLElement>('.mi:not([disabled]),.btn:not([disabled]),.back'))?.focus({ preventScroll: true }); };
 const applySettings = () => { const v = save.settings; Object.assign(audio.vol, { master: v.master, music: v.music, sfx: v.sfx, voice: v.voice }); audio.speech = v.speech; audio.apply(); document.querySelector<HTMLElement>('.grain')!.style.display = v.grain ? '' : 'none'; if (game) { game.settings = v; game.R.shakeOn = v.shake; } };

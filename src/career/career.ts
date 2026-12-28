@@ -1,6 +1,7 @@
 import { BASE_MODS, Mods, Result } from '../missions/GameSession';
 import { BOUNTIES, bounty, generate, mulberry } from '../data/bounties';
 import { EXTRAS } from '../data/cast';
+import type { Face } from '../art/portrait';
 import { CREW, crewOf } from '../data/crew';
 import { CHAPTERS } from '../data/story';
 import { RIVALS } from '../data/rivals';
@@ -8,12 +9,12 @@ import { TABLES } from '../data/env';
 import { RANKS, UPGRADES } from '../data/shop';
 import type { Bounty } from '../missions/types';
 
-export interface Contract { key: string; id?: string; seed?: number; tier?: number; table?: string; due: number; returned?: boolean; rival?: string; bonus?: number }
+export interface Contract { key: string; id?: string; seed?: number; tier?: number; table?: string; due: number; returned?: boolean; rival?: string; bonus?: number; look?: number }
 export interface Career {
   v: 1; credits: number; debt: number; week: number; rep: number; hull: number; planet: string; chapter: number;
   crew: string[]; mood: number; up: Record<string, number>; ball: string; flip: string; owned: string[]; contracts: Contract[]; seen: string[];
   caught: Record<string, number>; escaped: Record<string, number>; rivals: Record<string, { rel: number; earned: number }>; intel: string[];
-  flags: Record<string, number | string>; log: { w: number; t: string }[]; stats: { hunts: number; captures: number; earned: number; best: number; weeksMissed: number }; seed: number; last: 'win' | 'lose' | ''; pendingScenes: string[]; done?: boolean;
+  flags: Record<string, number | string>; log: { w: number; t: string }[]; stats: { hunts: number; captures: number; earned: number; best: number; weeksMissed: number }; seed: number; last: 'win' | 'lose' | ''; pendingScenes: string[]; done?: boolean; looks?: number[];
 }
 export const START_DEBT = 2_500_000;
 export const season = (c: Career) => Math.floor((c.week - 1) / 13) + 1;
@@ -27,29 +28,39 @@ export function newCareer(seed = Math.floor(Math.random() * 1e9)): Career {
 
 export const contractBounty = (k: Contract): Bounty => {
   let b: Bounty;
-  if (k.id) b = structuredClone(bounty(k.id)!); else { b = generate(k.seed!, k.tier!, k.table); if (k.rival) { const r = RIVALS.find(r => r.id === k.rival)!; b.name = r.name; b.alias = r.ship; b.face = r.id; b.crime = 'Interfering with a licensed hunter. Repeatedly'; b.history = r.bio; b.reward = Math.round(b.reward * 1.4 / 500) * 500; b.lines.intro = r.line; b.lines.caught = r.lose; b.episode = 'Professional Courtesy'; b.generated = false; } }
+  if (k.id) b = structuredClone(bounty(k.id)!); else { const g = generate(k.seed!, k.tier!, k.table) as Bounty & { facedata?: Face }; b = g; if (k.look !== undefined && g.facedata) g.facedata.img = 'face-extra' + (1 + k.look); if (k.rival) { delete g.facedata; const r = RIVALS.find(r => r.id === k.rival)!; b.name = r.name; b.alias = r.ship; b.face = r.id; b.crime = 'Interfering with a licensed hunter. Repeatedly'; b.history = r.bio; b.reward = Math.round(b.reward * 1.4 / 500) * 500; b.lines.intro = r.line; b.lines.caught = r.lose; b.episode = 'Professional Courtesy'; b.generated = false; } }
   if (k.returned) { b.reward = Math.round(b.reward * 1.25 / 500) * 500; b.pace *= 1.1; b.lines.intro = 'You again? I was hoping it would be you. No I was not.'; }
   if (k.bonus) b.reward += k.bonus;
   return b;
 };
 export const openTables = (c: Career) => TABLES.filter(t => t.id === 'neon' || (c.chapter >= 2 && t.id !== 'sun') || c.chapter >= 4);
 
+/** Every open contract on the board gets its own portrait, and the ones seen longest ago come up first. Also mends boards saved before this rule. */
+export function dealFaces(c: Career) {
+  const gen = c.contracts.filter(k => k.seed !== undefined && !k.rival), taken = new Set<number>(), past = (c.looks ??= []);
+  for (const k of gen) {
+    if (k.look !== undefined && !taken.has(k.look)) { taken.add(k.look); continue; }
+    const order = Array.from({ length: EXTRAS }, (_, q) => (q + k.seed!) % EXTRAS).filter(q => !taken.has(q)).sort((a, b) => past.lastIndexOf(a) - past.lastIndexOf(b));
+    k.look = order[0] ?? k.seed! % EXTRAS; taken.add(k.look); past.push(k.look);
+  }
+  if (past.length > 30) past.splice(0, past.length - 30);
+}
+
 /** keeps the wanted board stocked: story targets, handcrafted jobs for this chapter, open contracts, and always safe work */
 export function refill(c: Career) {
   const r = mulberry(c.seed + c.week * 977), open = new Set(openTables(c).map(t => t.id));
   c.contracts = c.contracts.filter(k => k.due >= c.week);
-  /** a contract's portrait comes from its seed, so nudge the seed until nobody on the board has that face */
-  const fresh = () => { let q = Math.floor(r() * 1e9); const used = new Set(c.contracts.flatMap(k => k.seed === undefined ? [] : [k.seed % EXTRAS])); while (used.size < EXTRAS && used.has(q % EXTRAS)) q++; return q; };
   const has = (id: string) => c.contracts.some(k => k.id === id);
   for (const id of CHAPTERS[c.chapter]?.need ?? []) if (!c.caught[id] && !has(id) && c.rep >= CHAPTERS[c.chapter].rep) c.contracts.push({ key: id, id, due: c.week + 99, returned: !!c.escaped[id] });
   const pool = BOUNTIES.filter(b => !b.featured && !c.caught[b.id] && !has(b.id) && (b.chapter ?? 1) <= c.chapter && open.has(b.table) && !CHAPTERS[c.chapter]?.need.includes(b.id) && !['cadenza', 'cipher'].includes(b.id));
   pool.sort(() => r() - 0.5); const hand = c.contracts.filter(k => k.id && !CHAPTERS[c.chapter]?.need.includes(k.id)).length;
   for (const b of pool.slice(0, Math.max(0, 3 - hand))) c.contracts.push({ key: b.id, id: b.id, due: c.week + b.weeks + 1, returned: !!c.escaped[b.id] });
   let g = c.contracts.filter(k => k.seed !== undefined && !k.rival).length;
-  while (g < 3) { const seed = fresh(), ts = [...open], tier = Math.max(1, Math.min(5, c.chapter - 1 + Math.floor(r() * 2.4))); c.contracts.push({ key: 'g' + seed, seed, tier, table: ts[Math.floor(r() * ts.length)], due: c.week + 2 + Math.floor(r() * 3) }); g++; }
+  while (g < 3) { const seed = Math.floor(r() * 1e9), ts = [...open], tier = Math.max(1, Math.min(5, c.chapter - 1 + Math.floor(r() * 2.4))); c.contracts.push({ key: 'g' + seed, seed, tier, table: ts[Math.floor(r() * ts.length)], due: c.week + 2 + Math.floor(r() * 3) }); g++; }
   // the safety net: one simple local job that costs nothing to take, always
-  if (!c.contracts.some(k => isSafe(c, k))) { const seed = fresh(); c.contracts.push({ key: 's' + seed, seed, tier: 1, table: c.planet, due: c.week + 3 }); }
-  for (const v of RIVALS) if (c.rivals[v.id].rel <= -3 && !c.contracts.some(k => k.rival === v.id)) { const seed = fresh(), ts = [...open]; c.contracts.push({ key: 'r' + v.id, seed, tier: Math.min(4, c.chapter + 1), table: ts[Math.floor(r() * ts.length)], due: c.week + 6, rival: v.id }); }
+  if (!c.contracts.some(k => isSafe(c, k))) { const seed = Math.floor(r() * 1e9); c.contracts.push({ key: 's' + seed, seed, tier: 1, table: c.planet, due: c.week + 3 }); }
+  for (const v of RIVALS) if (c.rivals[v.id].rel <= -3 && !c.contracts.some(k => k.rival === v.id)) { const seed = Math.floor(r() * 1e9), ts = [...open]; c.contracts.push({ key: 'r' + v.id, seed, tier: Math.min(4, c.chapter + 1), table: ts[Math.floor(r() * ts.length)], due: c.week + 6, rival: v.id }); }
+  dealFaces(c);
 }
 export const isSafe = (c: Career, k: Contract) => k.seed !== undefined && k.tier === 1 && k.table === c.planet && !k.rival;
 

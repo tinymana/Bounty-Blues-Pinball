@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { canTake, contractBounty, costs, isSafe, mods, newCareer, rest, settle, take } from '../src/career/career';
+import { canTake, contractBounty, dealFaces, costs, isSafe, mods, newCareer, rest, settle, take } from '../src/career/career';
 import { blank, load, parse, store } from '../src/career/store';
 import type { Result } from '../src/missions/GameSession';
 import { rng } from './bot';
@@ -9,6 +9,9 @@ const res = (captured: boolean, score = 4e6, drains = 2): Result => ({ captured,
 // a player who always loses is never locked out
 let c = newCareer(42);
 for (let i = 0; i < 400; i++) { const k = c.contracts.find(k => canTake(c, k)); assert(k, 'always one affordable contract, week ' + c.week); assert(c.contracts.some(k => isSafe(c, k) && costs(c, k).total === 0), 'free job available'); take(c, k); settle(c, k, contractBounty(k), res(false), mods(c)); assert(c.credits >= 0 && Number.isFinite(c.debt)); }
+// nobody on the wanted board shares a portrait, on boards made now or saved long ago
+{ const q = newCareer(5), faces = () => q.contracts.map(k => (contractBounty(k) as { facedata?: { img?: string } }).facedata?.img).filter(Boolean); for (let i = 0; i < 80; i++) { assert.equal(new Set(faces()).size, faces().length, 'portraits repeat in week ' + q.week); rest(q); }
+  for (const k of q.contracts) { delete k.look; if (k.seed !== undefined) k.seed = 1000 + k.seed - (k.seed % 1000); } delete q.looks; dealFaces(q); assert.equal(new Set(faces()).size, faces().length, 'old save mended'); console.log('ok   80 weeks of wanted boards, no repeated portraits, old saves mended'); }
 console.log(`ok   400 straight failures: ${c.credits} credits, still working (week ${c.week})`);
 // from broke, one ordinary run of wins recovers
 c.credits = 0; for (let i = 0; i < 12; i++) { const k = c.contracts.filter(k => canTake(c, k)).sort((a, b) => contractBounty(b).reward - contractBounty(a).reward)[0]; take(c, k); settle(c, k, contractBounty(k), res(true), mods(c)); }

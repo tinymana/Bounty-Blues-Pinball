@@ -1,8 +1,8 @@
 /** Painted art supplied in batches, grouped by the world that needs it so a phone only waits for what it is about to play. */
 const pf = (a: string) => a.split(' ').map(k => 'pf-' + k), m = (a: string) => a.split(' ').map(k => 'm-' + k);
 export const WORLD_ART: Record<string, string[]> = {
-  neon: ['club', 'club-s', 'freeway', 'freeway-s', 'skyline-s', ...pf('club streets rooftops tunnel freeway spaceport'), ...m('stage jukebox van bumper-neon building guard police car shuttle sentry watertank vent')],
-  space: ['orbit-s', 'boarding', 'boarding-s', ...pf('orbit boarding'), ...m('pirate asteroid deckhand')],
+  neon: ['club', 'club-s', 'freeway', 'freeway-s', 'skyline-s', ...pf('club streets rooftops tunnel freeway spaceport'), ...m('stage jukebox van bumper-neon building guard police car shuttle sentry watertank vent billboard asteroid freight')],
+  space: ['orbit-s', 'boarding', 'boarding-s', ...pf('orbit boarding'), ...m('pirate asteroid deckhand drone')],
   blue: ['club-s', 'orbit-s', 'low-blue', ...pf('casino marina reef'), ...m('roulette bumper-blue slots yacht submarine guard')],
   yard: ['orbit-s', 'boarding-s', 'low-yard', ...pf('scrapyard derelict'), ...m('bumper-yard wreck crane cryopod')],
   dust: ['orbit-s', 'boarding-s', 'freeway-s', 'low-dust', ...pf('colony mine train'), ...m('cactus saloon mesa convoy freight bumper-dust asteroid')],
